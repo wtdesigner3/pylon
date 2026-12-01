@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+.yarn/
+
+# Next.js & build outputs
+/.next/
+/out/
+/build/
+/dist/
+.turbo/
+.eslintcache
+/coverage/
+/.nyc_output/
+
+# Environment variables & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Database dumps, archives, temporary & backup folders
+*.sql
+*.sqlite
+*.db
+*.bak
+*.bak.*
+*.zip
+*.tar
+*.gz
+*.tmp
+/backup/
+/backups/
+/tmp/
+/temp/
+
+# Logs
+*.log
+error_log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & IDE / Editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

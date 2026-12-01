@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-pylon-red: #DB2A27;
+  --color-pylon-red-dark: #B91E1C;
+  --color-pylon-charcoal: #121417;
+  --color-pylon-porcelain: #F6F7F8;
+  --color-pylon-chrome: #E2E4E8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #121417;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Header spatial stability across Next.js View Transitions */
+@supports (view-transition-name: none) {
+  ::view-transition-group(site-header) {
+    animation: none;
+    z-index: 60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Rich HTML content rendered from CKEditor (Product specs, About, Blog) */
+.pylon-prose {
+  color: #334155;
+  line-height: 1.75;
+  font-size: 0.975rem;
+}
+
+.pylon-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #121417;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pylon-prose h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #DB2A27;
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.pylon-prose p {
+  margin-bottom: 1rem;
+}
+
+.pylon-prose ul,
+.pylon-prose ol {
+  margin: 0.75rem 0 1.25rem 1.25rem;
+  padding-left: 0.75rem;
+}
+
+.pylon-prose ul {
+  list-style-type: disc;
+}
+
+.pylon-prose ol {
+  list-style-type: decimal;
+}
+
+.pylon-prose li {
+  margin-bottom: 0.4rem;
+}
+
+.pylon-prose a {
+  color: #DB2A27;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.pylon-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+  border: 1px solid #e2e4e8;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.pylon-prose th,
+.pylon-prose td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+.pylon-prose tr:nth-child(even) td {
+  background-color: #f6f7f8;
+}
