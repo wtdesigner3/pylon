@@ -149,7 +149,7 @@ export default function CollectionsShowcase({
   const isLoopEnabled = carouselSlides.length >= 6;
 
   return (
-    <section className="bg-white text-[#121417] py-[60px] border-b border-[#E2E4E8]">
+    <section className="bg-[#F4F5F7] text-[#121417] py-[60px] border-b border-[#E2E4E8]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Editorial Header */}
         <RevealSection className="mx-auto max-w-2xl text-center">
@@ -170,7 +170,7 @@ export default function CollectionsShowcase({
           <div
             role="tablist"
             aria-label="Filter showcase products by category"
-            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E4E8] bg-[#F6F7F8] p-1.5 overflow-x-auto shadow-[inset_0_1px_2px_rgba(18,20,23,0.04)]"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E4E8] bg-white p-1.5 overflow-x-auto shadow-[0_4px_14px_-6px_rgba(18,20,23,0.08)]"
           >
             {categoryPills.map((pill) => {
               const isActive = pill.key === selectedPillKey;
@@ -184,7 +184,7 @@ export default function CollectionsShowcase({
                   className={`shrink-0 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-sm font-medium tracking-tight transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${
                     isActive
                       ? "bg-[#121417] text-white shadow-sm"
-                      : "bg-transparent text-slate-600 hover:bg-white/80 hover:text-[#121417]"
+                      : "bg-transparent text-slate-600 hover:bg-[#F4F5F7] hover:text-[#121417]"
                   }`}
                 >
                   {pill.label}
@@ -203,7 +203,7 @@ export default function CollectionsShowcase({
                   type="button"
                   onClick={() => swiperRef.current?.slidePrev()}
                   aria-label="Previous product"
-                  className="absolute left-0 sm:left-2 top-[34%] sm:top-[37%] -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[#121417]/80 transition hover:bg-[#ECEEF1] hover:text-[#121417]"
+                  className="absolute left-0 sm:left-2 top-[34%] sm:top-[37%] -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[#121417]/80 transition hover:bg-white hover:shadow-sm hover:text-[#121417]"
                 >
                   <ChevronLeft className="h-6 w-6 stroke-[1.5]" />
                 </button>
@@ -212,7 +212,7 @@ export default function CollectionsShowcase({
                   type="button"
                   onClick={() => swiperRef.current?.slideNext()}
                   aria-label="Next product"
-                  className="absolute right-0 sm:right-2 top-[34%] sm:top-[37%] -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[#121417]/80 transition hover:bg-[#ECEEF1] hover:text-[#121417]"
+                  className="absolute right-0 sm:right-2 top-[34%] sm:top-[37%] -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full text-[#121417]/80 transition hover:bg-white hover:shadow-sm hover:text-[#121417]"
                 >
                   <ChevronRight className="h-6 w-6 stroke-[1.5]" />
                 </button>
@@ -251,7 +251,7 @@ export default function CollectionsShowcase({
                   spaceBetween: 24,
                 },
               }}
-              className="!overflow-hidden px-4 sm:px-8"
+              className="!overflow-hidden px-4 sm:px-8 mix-blend-multiply"
             >
               {carouselSlides.map((product) => {
                 const displayMrp = Boolean(

@@ -57,19 +57,23 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
 
   return (
     <section
-      className="bg-[#F6F7F8] text-[#121417] py-[60px]"
+      className="bg-white text-[#121417] py-[60px]"
       onMouseEnter={() => swiperRef.current?.autoplay?.pause?.()}
       onMouseLeave={() => swiperRef.current?.autoplay?.resume?.()}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header Bar with Counter & Arrow Controls */}
-        <RevealSection className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6 sm:mb-8">
-          <div>
-            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#121417]">
-              What Our <span className="text-[#DB2A27]">Partners Say</span>
+        {/* Consistent Site-Wide Section Header Bar with Counter & Controls */}
+        <RevealSection className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8 sm:mb-10">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#DB2A27]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
+              Trusted Across India
+            </span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#121417]">
+              What Dealers &amp; Builders Say
             </h2>
-            <p className="mt-1 text-xs sm:text-sm font-normal text-slate-500">
-              Trusted by showroom dealers, interior contractors &amp; builders across India
+            <p className="mt-2.5 max-w-xl text-sm sm:text-base font-normal leading-relaxed text-slate-600">
+              Verified feedback from showroom partners, hospitality contractors &amp; architects nationwide.
             </p>
           </div>
 
@@ -79,7 +83,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
                 type="button"
                 onClick={() => swiperRef.current?.slidePrev()}
                 aria-label="Previous testimonial"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#121417]/20 bg-white text-[#121417] transition-colors hover:border-[#DB2A27] hover:bg-[#DB2A27] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#121417]/20 bg-[#F6F7F8] text-[#121417] transition-colors hover:border-[#DB2A27] hover:bg-[#DB2A27] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -105,7 +109,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
         </RevealSection>
 
         {/* Reference-Style Split Testimonial Card */}
-        <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E6E8EC] p-6 sm:p-8 lg:p-10 shadow-[0_20px_50px_-26px_rgba(18,20,23,0.12)]">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#F6F7F8] border border-[#E2E4E8] p-6 sm:p-8 lg:p-10 shadow-[0_20px_50px_-26px_rgba(18,20,23,0.1)]">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
             {/* Left Sliding Testimonial Quote Column */}
             <div className="lg:col-span-7 min-w-0 flex flex-col justify-between">
@@ -152,7 +156,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
                           “{item.quote || item.message}”
                         </p>
 
-                        <footer className="mt-6 pt-4 border-t border-[#F0F1F4] flex flex-wrap items-center justify-between gap-4">
+                        <footer className="mt-6 pt-4 border-t border-[#E2E4E8] flex flex-wrap items-center justify-between gap-4">
                           <div className="min-w-0">
                             <p className="font-display text-sm font-semibold tracking-tight text-[#121417]">
                               {item.name}
@@ -210,7 +214,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
               </div>
 
               {/* Secondary Bottom-Aligned Fixed Pylon Logo Tile */}
-              <div className="relative flex h-[112px] w-[112px] sm:h-[128px] sm:w-[128px] shrink-0 items-center justify-center rounded-2xl border border-[#E2E4E8] bg-[#F2F4F7] p-4 shadow-[0_10px_24px_-12px_rgba(18,20,23,0.16)]">
+              <div className="relative flex h-[112px] w-[112px] sm:h-[128px] sm:w-[128px] shrink-0 items-center justify-center rounded-2xl border border-[#E2E4E8] bg-white p-4 shadow-[0_10px_24px_-12px_rgba(18,20,23,0.14)]">
                 <div className="relative h-12 w-full">
                   <Image
                     src="/uploads/logo-dark.png"

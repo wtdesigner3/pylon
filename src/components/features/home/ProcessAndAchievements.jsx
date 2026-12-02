@@ -15,7 +15,7 @@ const FALLBACK_PROCESS_STEPS = [
       "Ergonomic faucet proportions engineered for balanced water flow and contemporary interiors.",
     description:
       "Every collection starts with precision CAD surface modeling and rapid prototyping to validate handle ergonomics, spout clearance, and concealed installation tolerances.",
-    image: "/uploads/process/step-01-cad-faucet.jpg",
+    image: "/uploads/process/step-01-cutout.png",
   },
   {
     _id: "p2",
@@ -25,7 +25,7 @@ const FALLBACK_PROCESS_STEPS = [
       "High-grade lead-safe solid brass ingots cast with uniform wall thickness and zero porosity.",
     description:
       "Our in-house brass foundry controls molten alloy temperature and shell core accuracy to produce dense, crack-free faucet bodies built for decades of service.",
-    image: "/uploads/process/step-02-brass-core.jpg",
+    image: "/uploads/process/step-02-cutout.png",
   },
   {
     _id: "p3",
@@ -35,7 +35,7 @@ const FALLBACK_PROCESS_STEPS = [
       "Multi-axis threading paired with quarter-turn ceramic disc cartridges rated for 500,000+ cycles.",
     description:
       "Automated CNC turning guarantees tight thread tolerances and drip-free ceramic cartridge seating across varied Indian water pressures.",
-    image: "/uploads/process/step-03-concealed-mixer.jpg",
+    image: "/uploads/process/step-03-cutout.png",
   },
   {
     _id: "p4",
@@ -45,7 +45,7 @@ const FALLBACK_PROCESS_STEPS = [
       "100% air-and-water pressure inspection followed by corrosion-resistant nickel-chrome finishing.",
     description:
       "Every fitting undergoes strict pressure leak validation and multi-stage nickel-chrome electroplating for lasting brilliance against hard water and humidity.",
-    image: "/uploads/process/step-04-shower-column.jpg",
+    image: "/uploads/process/step-04-cutout.png",
   },
 ];
 
@@ -57,26 +57,30 @@ const LEGACY_SEED_IMAGES = new Set([
   "/uploads/catalogue-2026/lean-foundry.jpg",
   "/uploads/catalogue-2026/hero-faucet.jpeg",
   "/uploads/catalogue-2026/showroom-clean.jpg",
+  "/uploads/process/step-01-cad-faucet.jpg",
+  "/uploads/process/step-02-brass-core.jpg",
+  "/uploads/process/step-03-concealed-mixer.jpg",
+  "/uploads/process/step-04-shower-column.jpg",
 ]);
 
 const BENTO_SLOT_MAP = [
   {
-    studioImage: "/uploads/process/step-01-cad-faucet.jpg",
+    studioImage: "/uploads/process/step-01-cutout.png",
     textPos: "lg:col-start-2 lg:row-start-1",
     visualPos: "lg:col-start-3 lg:row-start-1",
   },
   {
-    studioImage: "/uploads/process/step-02-brass-core.jpg",
+    studioImage: "/uploads/process/step-02-cutout.png",
     textPos: "lg:col-start-4 lg:row-start-1",
     visualPos: "lg:col-start-5 lg:row-start-1",
   },
   {
-    studioImage: "/uploads/process/step-03-concealed-mixer.jpg",
+    studioImage: "/uploads/process/step-03-cutout.png",
     textPos: "lg:col-start-3 lg:row-start-2",
     visualPos: "lg:col-start-2 lg:row-start-2",
   },
   {
-    studioImage: "/uploads/process/step-04-shower-column.jpg",
+    studioImage: "/uploads/process/step-04-cutout.png",
     textPos: "lg:col-start-5 lg:row-start-2",
     visualPos: "lg:col-start-4 lg:row-start-2",
   },
@@ -184,15 +188,19 @@ export default function ProcessAndAchievements({
                 type="button"
                 onClick={() => setSelectedStep(step)}
                 aria-label={`Inspect ${step.title}`}
-                className={`group relative overflow-hidden rounded-xl bg-[#F7F8FA] min-h-[215px] lg:min-h-[244px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.visualPos}`}
+                className={`group relative overflow-hidden rounded-xl bg-white p-4 sm:p-5 h-[215px] lg:h-[244px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.visualPos}`}
               >
-                <Image
-                  src={step.resolvedImage}
-                  alt={step.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 19vw"
-                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+                <div className="relative h-full w-full">
+                  <Image
+                    src={step.resolvedImage}
+                    alt={step.title}
+                    fill
+                    unoptimized={step.resolvedImage.endsWith("-cutout.png")}
+                    decoding="sync"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 19vw"
+                    className="object-contain object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
               </button>
             </Fragment>
           ))}
@@ -240,13 +248,14 @@ export default function ProcessAndAchievements({
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-12">
-              <div className="relative aspect-square sm:aspect-auto sm:col-span-5 bg-[#F7F8FA]">
+              <div className="relative aspect-square sm:aspect-auto sm:col-span-5 bg-white p-6">
                 <Image
                   src={selectedStep.resolvedImage}
                   alt={selectedStep.title}
                   fill
+                  unoptimized={selectedStep.resolvedImage.endsWith("-cutout.png")}
                   sizes="(max-width: 640px) 100vw, 280px"
-                  className="object-cover object-center"
+                  className="object-contain object-center p-4"
                 />
               </div>
 
