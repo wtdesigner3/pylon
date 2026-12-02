@@ -5,6 +5,7 @@ import CategoryHighlights from "@/components/features/home/CategoryHighlights";
 import CollectionsShowcase from "@/components/features/home/CollectionsShowcase";
 import CompanyOverview from "@/components/features/home/CompanyOverview";
 import ProcessAndAchievements from "@/components/features/home/ProcessAndAchievements";
+import ArchitecturalCtaSection from "@/components/features/home/ArchitecturalCtaSection";
 import TestimonialsAndBlogs from "@/components/features/home/TestimonialsAndBlogs";
 
 export const revalidate = 120;
@@ -65,10 +66,9 @@ export default async function HomePage() {
         showMrpGlobally={settings?.showMrpGlobally}
       />
 
-      <TestimonialsAndBlogs
-        testimonials={home.testimonials}
-        blogs={home.blogs}
-      />
+      <ArchitecturalCtaSection extra={home.extra} />
+
+      <TestimonialsAndBlogs testimonials={home.testimonials} />
     </>
   );
 }

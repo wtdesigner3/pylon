@@ -149,7 +149,7 @@ export default function CollectionsShowcase({
   const isLoopEnabled = carouselSlides.length >= 6;
 
   return (
-    <section className="bg-white text-[#121417] py-16 sm:py-24 border-b border-[#E2E4E8]">
+    <section className="bg-white text-[#121417] py-[60px] border-b border-[#E2E4E8]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Header matching Screenshot 1 */}
         <RevealSection className="mx-auto max-w-2xl text-center">

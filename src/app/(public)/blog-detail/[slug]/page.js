@@ -102,7 +102,7 @@ export default async function BlogDetailPage({ params }) {
         ]}
       />
 
-      <section className="bg-white py-12 sm:py-16">
+      <section className="bg-white py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-12 lg:grid-cols-12">
           <article className="lg:col-span-8 space-y-6">
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 border-b border-[#E2E4E8] pb-4">

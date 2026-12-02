@@ -96,7 +96,7 @@ export default async function CataloguePage() {
         breadcrumbs={[{ label: "2026–27 Catalogue" }]}
       />
 
-      <section className="bg-[#F6F7F8] py-12 sm:py-16">
+      <section className="bg-[#F6F7F8] py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
           {/* Action Download Card */}
           <div className="rounded-3xl border border-[#E2E4E8] bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

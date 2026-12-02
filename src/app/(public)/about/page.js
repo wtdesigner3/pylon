@@ -49,7 +49,7 @@ export default async function AboutPage() {
         breadcrumbs={[{ label: "About Us" }]}
       />
 
-      <section className="bg-white py-16 sm:py-24">
+      <section className="bg-white py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#DB2A27]">

@@ -154,7 +154,7 @@ export default function CompanyOverview({ about = {} }) {
   return (
     <section
       ref={sectionRef}
-      className="bg-white text-[#121417] py-16 sm:py-24 lg:py-28"
+      className="bg-white text-[#121417] py-[60px]"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Editorial Manifesto Band */}

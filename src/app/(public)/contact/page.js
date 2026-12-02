@@ -73,7 +73,7 @@ export default async function ContactPage() {
         breadcrumbs={[{ label: "Contact Us" }]}
       />
 
-      <section className="bg-[#F6F7F8] py-12 sm:py-16">
+      <section className="bg-[#F6F7F8] py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid gap-10 lg:grid-cols-12">
             {/* Contact Channels & Factory Details */}

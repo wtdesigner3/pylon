@@ -2,23 +2,12 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 
-const jakarta = localFont({
-  src: "./fonts/plus-jakarta-sans-latin.woff2",
-  weight: "200 800",
-  style: "normal",
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const poppins = localFont({
+const satoshi = localFont({
   src: [
-    { path: "./fonts/poppins-300.woff2", weight: "300", style: "normal" },
-    { path: "./fonts/poppins-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/satoshi-variable.woff2", weight: "300 900", style: "normal" },
+    { path: "./fonts/satoshi-variable-italic.woff2", weight: "300 900", style: "italic" },
   ],
-  variable: "--font-poppins",
+  variable: "--font-satoshi",
   display: "swap",
 });
 
@@ -121,7 +110,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${poppins.variable} ${jetbrainsMono.variable}`}
+      className={`${satoshi.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-white text-slate-900 antialiased">

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Calendar, Quote, Star } from "lucide-react";
+import { ArrowRight, Quote, Star } from "lucide-react";
 import { RevealSection } from "@/components/animations/MotionPrimitives";
 
 const FALLBACK_TESTIMONIALS = [
@@ -30,12 +29,12 @@ const FALLBACK_TESTIMONIALS = [
   },
 ];
 
-export default function TestimonialsAndBlogs({ testimonials = [], blogs = [] }) {
+export default function TestimonialsAndBlogs({ testimonials = [] }) {
   const reviews = testimonials.length > 0 ? testimonials : FALLBACK_TESTIMONIALS;
 
   return (
-    <section className="bg-white py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
+    <section className="bg-white py-[60px]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Partner & Buyer Testimonials */}
         <div>
           <RevealSection className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
@@ -87,90 +86,6 @@ export default function TestimonialsAndBlogs({ testimonials = [], blogs = [] }) 
             ))}
           </div>
         </div>
-
-        {/* Latest Design Journal / Blogs */}
-        {blogs.length > 0 && (
-          <div>
-            <RevealSection className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#DB2A27]">
-                  Knowledge & Bath Design
-                </span>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#121417]">
-                  Latest from the Pylon Journal
-                </h2>
-              </div>
-              <Link
-                href="/blogs"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#DB2A27] hover:underline"
-              >
-                All Articles
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </RevealSection>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {blogs.map((post) => {
-                const dateStr = post.publishedAt
-                  ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "";
-                return (
-                  <article
-                    key={post._id}
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-[#E2E4E8] bg-white transition-all hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    <Link
-                      href={`/blog-detail/${post.slug}`}
-                      className="relative aspect-[16/10] w-full overflow-hidden bg-[#F6F7F8]"
-                    >
-                      {post.coverImage ? (
-                        <Image
-                          src={post.coverImage}
-                          alt={post.alt || post.title}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                          Pylon Journal
-                        </div>
-                      )}
-                    </Link>
-
-                    <div className="flex flex-1 flex-col p-6">
-                      {dateStr && (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {dateStr}
-                        </span>
-                      )}
-                      <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[#121417] group-hover:text-[#DB2A27] line-clamp-2">
-                        <Link href={`/blog-detail/${post.slug}`}>{post.title}</Link>
-                      </h3>
-                      {post.excerpt && (
-                        <p className="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-3">
-                          {post.excerpt}
-                        </p>
-                      )}
-                      <Link
-                        href={`/blog-detail/${post.slug}`}
-                        className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#DB2A27]"
-                      >
-                        Read Article
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

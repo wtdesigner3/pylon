@@ -86,7 +86,7 @@ export default async function SubcategoryCollectionPage({ params }) {
         )}
       />
 
-      <section className="bg-[#F6F7F8] py-12 sm:py-16">
+      <section className="bg-[#F6F7F8] py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductCatalogBrowser
             initialProducts={products}

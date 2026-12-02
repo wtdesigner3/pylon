@@ -89,7 +89,7 @@ export default function CategoryHighlights({ categories = [], extra = {} }) {
   const gridCategories = items.slice(1);
 
   return (
-    <section className="relative overflow-hidden bg-[#0B0C0E] text-white py-12 sm:py-16 border-t border-white/10">
+    <section className="relative overflow-hidden bg-[#0B0C0E] text-white py-[60px] border-t border-white/10">
       {/* Compact Photorealistic Pendant Lamp + Soft Low Glow */}
       <PendantLampGlow />
 

@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, User } from "lucide-react";
 
 export default function BlogListView({ blogs = [], page = 1, totalPages = 1 }) {
   return (
-    <section className="bg-[#F6F7F8] py-12 sm:py-16">
+    <section className="bg-[#F6F7F8] py-[60px]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
         {blogs.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">

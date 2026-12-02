@@ -52,7 +52,7 @@ export default function ProductDetailView({
   )}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-[60px] space-y-16">
       {/* Main 2-Column Spec Stage */}
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
         {/* Left: Sticky Multi-Image Studio Gallery */}
