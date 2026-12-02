@@ -42,16 +42,16 @@ function formatMilestoneLabels(title, fallbackCaption) {
 
   const lower = clean.toLowerCase();
   if (lower.includes("rating") || lower.includes("star")) {
-    return { caption: "Verified customer reviews", keyword: "Ratings" };
+    return { caption: "Verified reviews", keyword: "Ratings" };
   }
   if (lower.includes("customer") || lower.includes("client")) {
-    return { caption: "Homes & projects served", keyword: "Customers" };
+    return { caption: "Homes & projects", keyword: "Customers" };
   }
   if (lower.includes("dealer") || lower.includes("partner")) {
-    return { caption: "Pan-India partner network", keyword: "Dealers" };
+    return { caption: "Pan-India network", keyword: "Dealers" };
   }
   if (lower.includes("product") || lower.includes("sku")) {
-    return { caption: "Solid-brass & SS-304 range", keyword: "Products" };
+    return { caption: "Solid-brass & SS-304", keyword: "Products" };
   }
 
   const words = clean.split(/\s+/);
@@ -75,7 +75,7 @@ export default function MilestoneSection({ achievements = [] }) {
   return (
     <section className="bg-white py-[60px] border-b border-[#E2E4E8]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className={`grid grid-cols-1 gap-3.5 sm:gap-4 ${colsClass}`}>
+        <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${colsClass}`}>
           {cards.map((item, idx) => {
             const slot = MILESTONE_SLOTS[idx % MILESTONE_SLOTS.length];
             const { caption, keyword } = formatMilestoneLabels(
@@ -86,12 +86,18 @@ export default function MilestoneSection({ achievements = [] }) {
             return (
               <div
                 key={item._id || item.title || idx}
-                className="group relative overflow-hidden bg-[#121315] h-[220px] xl:h-[240px]"
+                className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1F2127] via-[#131518] to-[#0B0C0E] h-[225px] xl:h-[244px] shadow-[0_18px_38px_-12px_rgba(11,12,14,0.45),0_6px_14px_-6px_rgba(11,12,14,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] ring-1 ring-inset ring-white/[0.06] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-14px_rgba(11,12,14,0.56),0_12px_22px_-8px_rgba(11,12,14,0.34),inset_0_1px_0_rgba(255,255,255,0.22)]"
               >
+                {/* Studio Radial Rim Glow Behind Hardware */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_82%_54%,rgba(255,255,255,0.10),transparent_58%)]"
+                />
+
                 {/* Right-Aligned Hardware Visual */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute ${slot.imgWrapClass} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
+                  className={`pointer-events-none absolute ${slot.imgWrapClass} drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-out group-hover:scale-[1.06]`}
                 >
                   <Image
                     src={slot.image}
@@ -104,14 +110,14 @@ export default function MilestoneSection({ achievements = [] }) {
                     className={slot.imgClass}
                   />
                   {slot.isBlendedScene && (
-                    <div className="absolute inset-y-0 left-0 w-[55%] bg-gradient-to-r from-[#121315] via-[#121315]/80 to-transparent" />
+                    <div className="absolute inset-y-0 left-0 w-[55%] bg-gradient-to-r from-[#131518] via-[#131518]/80 to-transparent" />
                   )}
                 </div>
 
                 {/* Left Text Legibility Blend Guard */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-[#121315] via-[#121315]/85 via-55% to-transparent"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-[#14161A] via-[#131518]/85 via-55% to-transparent"
                 />
 
                 {/* Top Metric + Bottom 2-Tier Editorial Title */}
