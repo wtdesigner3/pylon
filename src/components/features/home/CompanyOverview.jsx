@@ -1,132 +1,226 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Award, CheckCircle2, Factory, Shield } from "lucide-react";
-import { RevealSection } from "@/components/animations/MotionPrimitives";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ArrowRight } from "lucide-react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 
 export default function CompanyOverview({ about = {} }) {
-  const foundryImg = about?.experienceImage || "/uploads/catalogue-2026/foundry-clean.jpg";
-  const gallery =
-    about?.galleryImages?.length >= 2
-      ? about.galleryImages
-      : [
-          "/uploads/catalogue-2026/hero-kubix.jpeg",
-          "/uploads/catalogue-2026/hero-cuba.jpeg",
-        ];
+  const sectionRef = useRef(null);
+  const eyebrowRef = useRef(null);
+  const headlineRef = useRef(null);
+  const copyRef = useRef(null);
+  const ctaRef = useRef(null);
+  const photoFrameRef = useRef(null);
+  const photoParallaxRef = useRef(null);
+
+  const customImage = about?.experienceImage || "";
+  const studioImg =
+    customImage && customImage !== "/uploads/catalogue-2026/foundry-clean.jpg"
+      ? customImage
+      : "/uploads/about/about-architectural.jpg";
+
+  const eyebrowText = about?.title1 || "Some Words About Pylon Industries";
+  const headlineText = about?.title2 || "Bathing Style with a Difference";
+  const bodyText =
+    about?.shortDescription ||
+    "Welcome to Pylon Industries, where innovation meets elegance in every faucet and bath fitting we craft. Precision brass casting, CNC machining, and mirror electroplating built for contemporary architectural interiors.";
+
+  const headlineWords = String(headlineText).trim().split(/\s+/);
+  const bodyWords = String(bodyText).trim().split(/\s+/);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (eyebrowRef.current) {
+          gsap.from(eyebrowRef.current, {
+            y: 12,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 86%",
+              once: true,
+            },
+          });
+        }
+
+        const headlineTargets = headlineRef.current?.querySelectorAll(".about-headline-word");
+        if (headlineTargets?.length) {
+          gsap.from(headlineTargets, {
+            yPercent: 115,
+            opacity: 0,
+            duration: 0.78,
+            stagger: 0.05,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 84%",
+              once: true,
+            },
+          });
+        }
+
+        const copyTargets = copyRef.current?.querySelectorAll(".about-copy-word");
+        if (copyTargets?.length) {
+          gsap.fromTo(
+            copyTargets,
+            { opacity: 0.18 },
+            {
+              opacity: 1,
+              stagger: 0.04,
+              ease: "none",
+              scrollTrigger: {
+                trigger: copyRef.current,
+                start: "top 88%",
+                end: "top 44%",
+                scrub: 0.55,
+              },
+            }
+          );
+        }
+
+        if (ctaRef.current) {
+          gsap.from(ctaRef.current, {
+            y: 14,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: ctaRef.current,
+              start: "top 92%",
+              once: true,
+            },
+          });
+        }
+
+        if (photoFrameRef.current) {
+          gsap.fromTo(
+            photoFrameRef.current,
+            { clipPath: "inset(0% 0% 10% 0%)", opacity: 0.45 },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
+              duration: 0.95,
+              ease: "power3.out",
+              clearProps: "clipPath,opacity",
+              scrollTrigger: {
+                trigger: photoFrameRef.current,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (photoParallaxRef.current && photoFrameRef.current) {
+          gsap.fromTo(
+            photoParallaxRef.current,
+            { scale: 1.09, yPercent: 4 },
+            {
+              scale: 1.02,
+              yPercent: -4,
+              ease: "none",
+              scrollTrigger: {
+                trigger: photoFrameRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        }
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <section className="bg-white py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      className="bg-white text-[#121417] py-16 sm:py-24 lg:py-28"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-          {/* Left Visual Composition */}
-          <RevealSection className="lg:col-span-6 relative">
-            <div className="grid grid-cols-12 gap-4 items-center">
-              <div className="col-span-7 relative aspect-[4/5] overflow-hidden rounded-3xl border border-[#E2E4E8] shadow-lg">
-                <Image
-                  src={foundryImg}
-                  alt="Pylon Industries manufacturing facility in Delhi"
-                  fill
-                  sizes="(max-width: 1024px) 60vw, 35vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="col-span-5 space-y-4">
-                <div className="rounded-3xl bg-[#121417] p-6 text-white shadow-xl">
-                  <p className="font-display text-4xl font-extrabold text-white">
-                    {about?.experienceYears || "15+"}
-                  </p>
-                  <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-red-400">
-                    {about?.experienceLabel1 || "WORKING"} {about?.experienceLabel2 || "EXPERIENCE"}
-                  </p>
-                  <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                    In-house casting, CNC machining & multi-stage plating in Mangolpuri, New Delhi.
-                  </p>
-                </div>
+        {/* Centered Editorial Manifesto Band */}
+        <div className="mx-auto max-w-4xl text-center">
+          <div ref={eyebrowRef}>
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#DB2A27]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
+              {eyebrowText}
+            </span>
+          </div>
 
-                {gallery[0] && (
-                  <div className="relative aspect-square overflow-hidden rounded-3xl border border-[#E2E4E8] shadow-md">
-                    <Image
-                      src={gallery[0]}
-                      alt="Pylon architectural chrome fixture"
-                      fill
-                      sizes="25vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </RevealSection>
-
-          {/* Right Narrative */}
-          <RevealSection delay={0.1} className="lg:col-span-6 space-y-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#DB2A27]">
-                {about?.title1 || "Some Words About Pylon Industries"}
+          <h2
+            ref={headlineRef}
+            className="mt-4 font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight leading-[1.08] text-[#121417]"
+          >
+            {headlineWords.map((word, idx) => (
+              <span key={`${word}-${idx}`}>
+                <span className="inline-block overflow-hidden align-bottom py-0.5">
+                  <span className="about-headline-word inline-block will-change-transform">
+                    {word}
+                  </span>
+                </span>
+                {idx < headlineWords.length - 1 ? " " : ""}
               </span>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#121417]">
-                {about?.title2 || "Bathing Style with a Difference"}
-              </h2>
-              <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-[#DB2A27]">
-                {about?.subtitle || "EXPLORING THE QUALITY WAYS THROUGH DESIGN."}
-              </p>
-            </div>
+            ))}
+          </h2>
 
-            <p className="text-base leading-relaxed text-slate-600">
-              {about?.shortDescription ||
-                "Pylon Industries manufactures solid-brass bath fittings, single-lever mixers, thermostatic/concealed diverters, showers, SS-304 accessories, and architectural floor drainers built for residential, hospitality, and commercial interiors across India."}
-            </p>
+          <p
+            ref={copyRef}
+            className="mx-auto mt-7 max-w-3xl text-lg sm:text-[1.32rem] font-normal leading-[1.68] text-[#121417]"
+          >
+            {bodyWords.map((word, idx) => (
+              <span key={`${word}-${idx}`}>
+                <span className="about-copy-word inline">{word}</span>
+                {idx < bodyWords.length - 1 ? " " : ""}
+              </span>
+            ))}
+          </p>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
-              {[
-                {
-                  icon: Factory,
-                  title: "Lean Manufacturing",
-                  text: "Precision gravity die casting & CNC tolerance verification.",
-                },
-                {
-                  icon: Shield,
-                  title: "Heavy Chrome Shield",
-                  text: "Mirror electroplating engineered for humid wet zones.",
-                },
-                {
-                  icon: Award,
-                  title: "Dealer-Ready Packaging",
-                  text: "Barcode boxes, foam cradles & Pan-India wholesale support.",
-                },
-                {
-                  icon: CheckCircle2,
-                  title: "Hydraulic Testing",
-                  text: "100% leak and pressure testing prior to dispatch.",
-                },
-              ].map((pillar) => {
-                const Icon = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="rounded-2xl border border-[#E2E4E8] bg-[#F6F7F8] p-4"
-                  >
-                    <Icon className="h-5 w-5 text-[#DB2A27]" />
-                    <h3 className="mt-2 font-display text-sm font-bold text-[#121417]">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {pillar.text}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+          <div ref={ctaRef} className="mt-8 flex justify-center">
+            <Link
+              href="/about"
+              className="group inline-flex items-center gap-3 border border-[#121417]/25 px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#121417] transition-all duration-300 hover:border-[#DB2A27] hover:bg-[#DB2A27] hover:text-white"
+            >
+              <span>Explore Our Heritage</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#DB2A27] transition-all duration-300 group-hover:translate-x-1 group-hover:text-white" />
+            </Link>
+          </div>
+        </div>
 
-            <div className="pt-2">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 rounded-full bg-[#121417] px-6 py-3 text-sm font-semibold text-white hover:bg-[#DB2A27] transition"
-              >
-                Read Our Manufacturing Story
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+        {/* Lower Clean Widescreen Architectural Window */}
+        <div className="mx-auto mt-12 sm:mt-16 max-w-6xl">
+          <div
+            ref={photoFrameRef}
+            className="relative h-[260px] sm:h-[370px] lg:h-[430px] w-full overflow-hidden bg-[#F6F7F8]"
+          >
+            <div
+              ref={photoParallaxRef}
+              className="relative h-full w-full will-change-transform"
+            >
+              <Image
+                src={studioImg}
+                alt={headlineText}
+                fill
+                sizes="(max-width: 1280px) 100vw, 1152px"
+                className="object-cover object-[50%_62%]"
+              />
             </div>
-          </RevealSection>
+          </div>
         </div>
       </div>
     </section>
