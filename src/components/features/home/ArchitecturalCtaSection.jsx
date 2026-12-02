@@ -90,33 +90,37 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
       ref={sectionRef}
       className="relative overflow-hidden bg-white text-[#121417] py-[60px] border-b border-[#E2E4E8]"
     >
-      {/* Left Edge Chrome Projection Flush to Browser Left Border */}
+      {/* Left Edge Chrome Projection Anchored Flush to Left Border */}
       <div
         ref={leftObjRef}
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute left-0 bottom-5 lg:bottom-8 w-[180px] lg:w-[250px] xl:w-[290px] aspect-[635/495] origin-left will-change-transform"
+        className="pointer-events-none hidden md:block absolute left-0 bottom-5 lg:bottom-7 w-[175px] lg:w-[235px] xl:w-[275px] aspect-[608/461] origin-left will-change-transform"
       >
         <Image
-          src="/uploads/home_products/cta-edge-left.jpg"
+          src="/uploads/home_products/cta-edge-left.png"
           alt=""
           fill
-          sizes="(max-width: 1024px) 180px, (max-width: 1280px) 250px, 290px"
-          className="object-cover object-left mix-blend-multiply"
+          unoptimized
+          decoding="sync"
+          sizes="(max-width: 1024px) 175px, (max-width: 1280px) 235px, 275px"
+          className="object-contain object-left"
         />
       </div>
 
-      {/* Right Edge Chrome Projection Flush to Top-Right Border */}
+      {/* Right Edge Chrome Projection Anchored Flush to Right Border Clear of Top Edge */}
       <div
         ref={rightObjRef}
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute right-0 top-0 w-[170px] lg:w-[235px] xl:w-[275px] aspect-[650/455] origin-top-right will-change-transform"
+        className="pointer-events-none hidden md:block absolute right-0 top-6 lg:top-8 w-[175px] lg:w-[235px] xl:w-[275px] aspect-[608/461] origin-right will-change-transform"
       >
         <Image
-          src="/uploads/home_products/cta-edge-right.jpg"
+          src="/uploads/home_products/cta-edge-right.png"
           alt=""
           fill
-          sizes="(max-width: 1024px) 170px, (max-width: 1280px) 235px, 275px"
-          className="object-cover object-right-top mix-blend-multiply"
+          unoptimized
+          decoding="sync"
+          sizes="(max-width: 1024px) 175px, (max-width: 1280px) 235px, 275px"
+          className="object-contain object-right"
         />
       </div>
 

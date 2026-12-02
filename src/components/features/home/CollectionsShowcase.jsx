@@ -151,41 +151,47 @@ export default function CollectionsShowcase({
   return (
     <section className="bg-white text-[#121417] py-[60px] border-b border-[#E2E4E8]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Header matching Screenshot 1 */}
+        {/* Centered Editorial Header */}
         <RevealSection className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#121417]">
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#DB2A27]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
+            Signature Collection
+          </span>
+          <h2 className="mt-2.5 font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#121417]">
             {extra?.collectionsHeading || "Top Pick Products"}
           </h2>
-          <p className="mt-2.5 text-xs sm:text-sm text-slate-500">
+          <p className="mt-3 text-sm sm:text-base font-normal leading-relaxed text-slate-600">
             Represent the perfect blend of solid-brass craft &amp; architectural precision
           </p>
         </RevealSection>
 
-        {/* Category Pill Filter Row matching Screenshot 2 */}
-        <div
-          role="tablist"
-          aria-label="Filter showcase products by category"
-          className="mt-8 flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto pb-2"
-        >
-          {categoryPills.map((pill) => {
-            const isActive = pill.key === selectedPillKey;
-            return (
-              <button
-                key={pill.key}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setSelectedPillKey(pill.key)}
-                className={`shrink-0 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-[13px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${
-                  isActive
-                    ? "bg-[#ECEEF1] font-medium text-[#121417]"
-                    : "bg-transparent font-normal text-slate-500 hover:text-[#121417]"
-                }`}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
+        {/* Architectural Pill Filter Dock */}
+        <div className="mt-8 sm:mt-9 flex justify-center">
+          <div
+            role="tablist"
+            aria-label="Filter showcase products by category"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E4E8] bg-[#F6F7F8] p-1.5 overflow-x-auto shadow-[inset_0_1px_2px_rgba(18,20,23,0.04)]"
+          >
+            {categoryPills.map((pill) => {
+              const isActive = pill.key === selectedPillKey;
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedPillKey(pill.key)}
+                  className={`shrink-0 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-sm font-medium tracking-tight transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${
+                    isActive
+                      ? "bg-[#121417] text-white shadow-sm"
+                      : "bg-transparent text-slate-600 hover:bg-white/80 hover:text-[#121417]"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Draggable / Swipeable Centered 3-Slide Swiper Carousel */}
@@ -300,12 +306,12 @@ export default function CollectionsShowcase({
                           </h3>
 
                           {displayMrp && (
-                            <p className="mt-1 font-mono text-xs font-semibold text-[#DB2A27]">
+                            <p className="mt-1.5 font-mono text-sm font-semibold text-[#DB2A27]">
                               ₹{Number(product.mrp).toLocaleString("en-IN")}
                             </p>
                           )}
 
-                          <p className="mt-2 max-w-sm text-xs sm:text-sm leading-relaxed text-slate-500 line-clamp-2">
+                          <p className="mt-2.5 max-w-md text-sm sm:text-[15px] leading-relaxed text-slate-600 line-clamp-2">
                             {cleanProductSummary(product)}
                           </p>
 
@@ -313,10 +319,10 @@ export default function CollectionsShowcase({
                             href={`/product-detail/${product.slug}`}
                             draggable={false}
                             tabIndex={isActive ? 0 : -1}
-                            className="group mt-4 inline-flex items-center gap-1.5 border-b border-[#121417]/75 pb-0.5 text-xs font-medium tracking-wide text-[#121417] transition-colors hover:border-[#DB2A27] hover:text-[#DB2A27]"
+                            className="group mt-4 inline-flex items-center gap-1.5 border-b border-[#121417]/80 pb-0.5 text-[13px] sm:text-sm font-semibold tracking-wide text-[#121417] transition-colors hover:border-[#DB2A27] hover:text-[#DB2A27]"
                           >
                             <span>Explore More</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-[#121417] group-hover:text-[#DB2A27]" />
+                            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-[#121417] group-hover:text-[#DB2A27]" />
                           </Link>
                         </div>
                       </div>

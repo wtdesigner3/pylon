@@ -60,8 +60,6 @@ export default async function HomePage() {
         showMilestones={false}
       />
 
-      <MilestoneSection achievements={home.achievements} />
-
       <CollectionsShowcase
         categories={home.categories}
         subcategories={home.featuredSubcategories}
@@ -69,6 +67,8 @@ export default async function HomePage() {
         extra={home.extra}
         showMrpGlobally={settings?.showMrpGlobally}
       />
+
+      <MilestoneSection achievements={home.achievements} />
 
       <ArchitecturalCtaSection extra={home.extra} />
 
