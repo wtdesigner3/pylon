@@ -7,13 +7,25 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 export default function HeroSlider({ banners = [] }) {
   const slides = banners.length > 0 ? banners : [];
-  const [active, setActive] = useState(0);
+  const [{ active, exiting }, setSlideState] = useState({ active: 0, exiting: null });
   const [paused, setPaused] = useState(false);
+
+  const goToSlide = (nextIdx) => {
+    if (slides.length <= 1) return;
+    setSlideState((prev) => {
+      const normalized = ((nextIdx % slides.length) + slides.length) % slides.length;
+      if (normalized === prev.active) return prev;
+      return { active: normalized, exiting: prev.active };
+    });
+  };
 
   useEffect(() => {
     if (paused || slides.length <= 1) return;
     const t = setInterval(() => {
-      setActive((prev) => (prev + 1) % slides.length);
+      setSlideState((prev) => {
+        const next = (prev.active + 1) % slides.length;
+        return { active: next, exiting: prev.active };
+      });
     }, 6000);
     return () => clearInterval(t);
   }, [paused, slides.length]);
@@ -26,23 +38,36 @@ export default function HeroSlider({ banners = [] }) {
       <div className="group relative h-[520px] sm:h-[600px] lg:h-[calc(100vh-4rem)] lg:min-h-[600px] lg:max-h-[780px] w-full overflow-hidden bg-[#0B0C0E]">
         {slides.map((slide, idx) => {
           const isCurrent = idx === active;
+          const isExiting = idx === exiting;
+          const kbClass =
+            slides.length === 1
+              ? "pylon-kb-loop"
+              : isCurrent || isExiting
+                ? `pylon-kb-${idx % 3}`
+                : "";
+
           return (
             <div
               key={slide._id || idx}
               aria-hidden={!isCurrent}
-              className={`absolute inset-0 transition-all duration-1000 ease-out ${
-                isCurrent ? "opacity-100 scale-100 z-[1]" : "opacity-0 scale-[1.03] z-0 pointer-events-none"
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                isCurrent ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
               }`}
             >
               {slide.image && (
-                <Image
-                  src={slide.image}
-                  alt={slide.alt || slide.title || "Pylon Bath Fittings Architectural Collection"}
-                  fill
-                  priority={idx === 0}
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
+                <div
+                  className={`relative h-full w-full will-change-transform ${kbClass}`}
+                  style={{ animationPlayState: paused ? "paused" : "running" }}
+                >
+                  <Image
+                    src={slide.image}
+                    alt={slide.alt || slide.title || "Pylon Bath Fittings Architectural Collection"}
+                    fill
+                    priority={idx === 0}
+                    sizes="100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
               )}
               {/* Targeted architectural top & bottom vignette so photography stays crisp */}
               <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0B0C0E]/55 to-transparent" />
@@ -66,7 +91,7 @@ export default function HeroSlider({ banners = [] }) {
           <>
             <button
               type="button"
-              onClick={() => setActive((prev) => (prev - 1 + slides.length) % slides.length)}
+              onClick={() => goToSlide(active - 1)}
               aria-label="Previous slide"
               className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
             >
@@ -74,7 +99,7 @@ export default function HeroSlider({ banners = [] }) {
             </button>
             <button
               type="button"
-              onClick={() => setActive((prev) => (prev + 1) % slides.length)}
+              onClick={() => goToSlide(active + 1)}
               aria-label="Next slide"
               className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
             >
@@ -119,7 +144,7 @@ export default function HeroSlider({ banners = [] }) {
               <button
                 key={slide._id || idx}
                 type="button"
-                onClick={() => setActive(idx)}
+                onClick={() => goToSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
                 className="py-2 focus:outline-none"
               >
