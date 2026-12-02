@@ -1,24 +1,18 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import CustomRichEditor from "@/components/dashboard/CustomRichEditor";
 
-const CKEditorInner = dynamic(() => import("./CKEditorInner"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-[220px] rounded-xl border border-[#E2E4E8] bg-[#F6F7F8] p-4 text-xs text-slate-400">
-      Loading rich text editor...
-    </div>
-  ),
-});
-
+/**
+ * Unified pure-React rich-text and HTML table editor (replaces legacy CKEditor).
+ */
 export default function RichEditor({
   value = "",
   onChange,
-  placeholder = "Enter description...",
+  placeholder = "Write detailed content...",
   minHeight = 220,
 }) {
   return (
-    <CKEditorInner
+    <CustomRichEditor
       value={value}
       onChange={onChange}
       placeholder={placeholder}

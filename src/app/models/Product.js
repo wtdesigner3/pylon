@@ -38,6 +38,7 @@ const ProductSchema = new mongoose.Schema(
     showMrp: { type: Boolean, default: false },
     specifications: { type: [SpecItemSchema], default: [] },
     description: { type: String, default: "" },
+    extraContent: { type: String, default: "" },
     breadcrumb: { type: String, default: "" },
     image: { type: String, default: "" },
     images: { type: [String], default: [] },

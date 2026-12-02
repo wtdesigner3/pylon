@@ -32,6 +32,7 @@ const EMPTY = {
   showMrp: false,
   specifications: [],
   description: "",
+  extraContent: "",
   breadcrumb: "",
   existingImage: "",
   existingImages: [],
@@ -146,6 +147,7 @@ function ProductModalInner({
       fd.append("showMrp", String(Boolean(form.showMrp)));
       fd.append("specifications", JSON.stringify(form.specifications || []));
       fd.append("description", form.description || "");
+      fd.append("extraContent", form.extraContent || "");
       fd.append("breadcrumb", form.breadcrumb || form.name.trim());
       fd.append("alt", form.alt || form.name.trim());
       fd.append("isFeatured", String(Boolean(form.isFeatured)));
@@ -440,12 +442,29 @@ function ProductModalInner({
             ))}
           </div>
 
-          {/* Description Rich Editor */}
-          <FormField label="Detailed Description">
-            <RichEditor
+          {/* Short Description + Custom Rich Extra Content & Tables Editor */}
+          <FormField
+            label="Short Product Summary"
+            hint="Concise intro paragraph displayed next to the product title on the detail page."
+          >
+            <textarea
+              rows={3}
               value={form.description}
-              onChange={(html) => setForm((p) => ({ ...p, description: html }))}
-              minHeight={180}
+              onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+              placeholder="Concise overview of finish, alloy grade, cartridge, and ideal architectural applications..."
+              className="w-full rounded-xl border border-[#e2e4e8] bg-white px-3.5 py-2.5 text-sm text-[#121417] placeholder:text-[#9CA3AF] focus:border-[#121417] focus:outline-none"
+            />
+          </FormField>
+
+          <FormField
+            label="Extra Content & Custom Tables (Rich Editor)"
+            hint="Add formatted notes, size charts, hydraulic pressure tables, installation guides, or HTML blocks."
+          >
+            <RichEditor
+              value={form.extraContent}
+              onChange={(html) => setForm((p) => ({ ...p, extraContent: html }))}
+              placeholder="Write extra product details, insert formatted specification tables, lists, or installation notes..."
+              minHeight={240}
             />
           </FormField>
 

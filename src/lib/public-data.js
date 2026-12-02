@@ -342,7 +342,7 @@ export const getProductBySlug = cache(async (slug) => {
       .lean();
     if (!product) return null;
 
-    const related = await Product.find({
+    let related = await Product.find({
       _id: { $ne: product._id },
       isActive: true,
       ...(product.subcategory?._id
@@ -351,9 +351,24 @@ export const getProductBySlug = cache(async (slug) => {
     })
       .populate("category", "name slug")
       .populate("subcategory", "name slug")
-      .sort({ sort: 1 })
-      .limit(6)
+      .sort({ sort: 1, name: 1 })
+      .limit(10)
       .lean();
+
+    if (related.length < 6 && product.category?._id) {
+      const existingIds = [product._id, ...related.map((r) => r._id)];
+      const fallback = await Product.find({
+        _id: { $nin: existingIds },
+        isActive: true,
+        category: product.category._id,
+      })
+        .populate("category", "name slug")
+        .populate("subcategory", "name slug")
+        .sort({ sort: 1, name: 1 })
+        .limit(10 - related.length)
+        .lean();
+      related = [...related, ...fallback];
+    }
 
     return serialize({ product, related });
   } catch (err) {

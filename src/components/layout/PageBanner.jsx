@@ -23,9 +23,9 @@ export default function PageBanner({
       )}
       <div className="absolute inset-0 bg-gradient-to-r from-[#121417] via-[#121417]/85 to-[#2D1415]/50" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-11">
         {breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
+          <nav aria-label="Breadcrumb" className="mb-4 sm:mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
             <Link href="/" className="inline-flex items-center gap-1 hover:text-white transition">
               <Home className="h-3.5 w-3.5" />
               <span>Home</span>
@@ -50,12 +50,12 @@ export default function PageBanner({
           {eyebrow}
         </span>
 
-        <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white max-w-3xl">
+        <h1 className="mt-4 sm:mt-5 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white max-w-3xl">
           {title}
         </h1>
 
         {subtitle && (
-          <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">
+          <p className="mt-3.5 sm:mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">
             {subtitle}
           </p>
         )}

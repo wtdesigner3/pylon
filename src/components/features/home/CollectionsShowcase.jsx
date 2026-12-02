@@ -7,6 +7,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Autoplay, Keyboard } from "swiper/modules";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { RevealSection } from "@/components/animations/MotionPrimitives";
+import { cleanProductSummary } from "@/lib/utils";
 
 import "swiper/css";
 
@@ -60,21 +61,6 @@ const FALLBACK_SHOWCASE_PRODUCTS = [
       "Heavy brass health faucet spray built for high-pressure resilience and leak-free everyday ergonomics.",
   },
 ];
-
-function cleanProductSummary(product) {
-  const raw = String(product?.description || product?.shortDescription || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\u00a0/g, " ")
-    .replace(/minimum order quantity\s*:\s*\d+\s*pieces?/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (raw) return raw;
-  const line = product?.subcategory?.name || product?.category?.name || "Bath Fitting";
-  const material = product?.material || "Solid Brass";
-  const finish = product?.finish || "Mirror Chrome";
-  return `${line} engineered in ${material} with ${finish} finish.`;
-}
 
 export default function CollectionsShowcase({
   categories = [],

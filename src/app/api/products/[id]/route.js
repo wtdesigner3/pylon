@@ -86,6 +86,9 @@ export async function PUT(request, context) {
     if (fd.has("description")) {
       updateDoc.description = sanitizeRichHtml(String(fd.get("description") || ""));
     }
+    if (fd.has("extraContent")) {
+      updateDoc.extraContent = sanitizeRichHtml(String(fd.get("extraContent") || ""));
+    }
     if (fd.has("specifications")) {
       const specs = parseJsonSafe(fd.get("specifications"), []);
       if (Array.isArray(specs)) {

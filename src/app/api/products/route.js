@@ -119,6 +119,7 @@ export async function POST(request) {
       showMrp: fd.get("showMrp") === "true",
       specifications,
       description: sanitizeRichHtml(String(fd.get("description") || "")),
+      extraContent: sanitizeRichHtml(String(fd.get("extraContent") || "")),
       breadcrumb: String(fd.get("breadcrumb") || name).trim(),
       image: primaryImage || galleryImages[0] || "",
       images: galleryImages,
