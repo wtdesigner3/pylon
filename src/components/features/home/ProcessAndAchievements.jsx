@@ -1,125 +1,293 @@
+"use client";
+
+import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { AnimatedCounter, RevealSection, StaggerGrid } from "@/components/animations/MotionPrimitives";
+import { ArrowRight, X } from "lucide-react";
+import { AnimatedCounter, RevealSection } from "@/components/animations/MotionPrimitives";
 
 const FALLBACK_PROCESS_STEPS = [
   {
     _id: "p1",
     stepNumber: "01",
-    title: "Brass Alloy Melting & Casting",
-    subtitle: "Virgin Brass Metallurgy",
+    title: "Architectural Design & CAD Prototyping",
+    shortDescription:
+      "Ergonomic faucet proportions engineered for balanced water flow and contemporary interiors.",
     description:
-      "Controlled gravity die casting ensures void-free internal waterways and uniform structural wall thickness.",
-    image: "/uploads/catalogue-2026/foundry-clean.jpg",
+      "Every collection starts with precision CAD surface modeling and rapid prototyping to validate handle ergonomics, spout clearance, and concealed installation tolerances.",
+    image: "/uploads/process/step-01-cad-faucet.jpg",
   },
   {
     _id: "p2",
     stepNumber: "02",
-    title: "Precision CNC Turning & Milling",
-    subtitle: "Micron Thread Tolerances",
+    title: "Gravity & Low-Pressure Brass Foundry",
+    shortDescription:
+      "High-grade lead-safe solid brass ingots cast with uniform wall thickness and zero porosity.",
     description:
-      "Multi-axis machining delivers leak-proof cartridge seats, aerator threads, and ergonomic proportions.",
-    image: "/uploads/catalogue-2026/lean-foundry.jpg",
+      "Our in-house brass foundry controls molten alloy temperature and shell core accuracy to produce dense, crack-free faucet bodies built for decades of service.",
+    image: "/uploads/process/step-02-brass-core.jpg",
   },
   {
     _id: "p3",
     stepNumber: "03",
-    title: "Multi-Layer Buffing & Chrome Plating",
-    subtitle: "Nickel–Chromium Mirror Finish",
+    title: "Precision CNC & Ceramic Disc Integration",
+    shortDescription:
+      "Multi-axis threading paired with quarter-turn ceramic disc cartridges rated for 500,000+ cycles.",
     description:
-      "Automated polishing and electroplating build corrosion resistance suited to hard-water conditions.",
-    image: "/uploads/catalogue-2026/hero-faucet.jpeg",
+      "Automated CNC turning guarantees tight thread tolerances and drip-free ceramic cartridge seating across varied Indian water pressures.",
+    image: "/uploads/process/step-03-concealed-mixer.jpg",
   },
   {
     _id: "p4",
     stepNumber: "04",
-    title: "Hydraulic Testing & Dispatch",
-    subtitle: "100% Pressure Inspection",
+    title: "Multi-Layer Chrome Plating & Hydro Testing",
+    shortDescription:
+      "100% air-and-water pressure inspection followed by corrosion-resistant nickel-chrome finishing.",
     description:
-      "Every faucet and diverter is tested for zero-drip shutoff before entering shock-safe retail packaging.",
-    image: "/uploads/catalogue-2026/showroom-clean.jpg",
+      "Every fitting undergoes strict pressure leak validation and multi-stage nickel-chrome electroplating for lasting brilliance against hard water and humidity.",
+    image: "/uploads/process/step-04-shower-column.jpg",
   },
 ];
+
+const LEGACY_SEED_IMAGES = new Set([
+  "/uploads/catalogue-2026/hero-kubix.jpeg",
+  "/uploads/catalogue-2026/foundry-clean.jpg",
+  "/uploads/catalogue-2026/hero-aqua.jpeg",
+  "/uploads/catalogue-2026/hero-shower-diverter.jpeg",
+  "/uploads/catalogue-2026/lean-foundry.jpg",
+  "/uploads/catalogue-2026/hero-faucet.jpeg",
+  "/uploads/catalogue-2026/showroom-clean.jpg",
+]);
+
+const BENTO_SLOT_MAP = [
+  {
+    studioImage: "/uploads/process/step-01-cad-faucet.jpg",
+    textPos: "lg:col-start-2 lg:row-start-1",
+    visualPos: "lg:col-start-3 lg:row-start-1",
+  },
+  {
+    studioImage: "/uploads/process/step-02-brass-core.jpg",
+    textPos: "lg:col-start-4 lg:row-start-1",
+    visualPos: "lg:col-start-5 lg:row-start-1",
+  },
+  {
+    studioImage: "/uploads/process/step-03-concealed-mixer.jpg",
+    textPos: "lg:col-start-3 lg:row-start-2",
+    visualPos: "lg:col-start-2 lg:row-start-2",
+  },
+  {
+    studioImage: "/uploads/process/step-04-shower-column.jpg",
+    textPos: "lg:col-start-5 lg:row-start-2",
+    visualPos: "lg:col-start-4 lg:row-start-2",
+  },
+];
+
+function stripHtml(value) {
+  return String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export default function ProcessAndAchievements({
   processSteps = [],
   achievements = [],
   extra = {},
 }) {
-  const steps = processSteps.length > 0 ? processSteps : FALLBACK_PROCESS_STEPS;
+  const [selectedStep, setSelectedStep] = useState(null);
+
+  useEffect(() => {
+    if (!selectedStep) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedStep(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedStep]);
+
+  const rawSteps = processSteps.length > 0 ? processSteps.slice(0, 4) : [];
+  const normalizedSteps = BENTO_SLOT_MAP.map((slot, idx) => {
+    const dbStep = rawSteps[idx];
+    const fallback = FALLBACK_PROCESS_STEPS[idx];
+    const merged = dbStep || fallback;
+    const customImg = merged.image && !LEGACY_SEED_IMAGES.has(merged.image) ? merged.image : null;
+
+    return {
+      ...merged,
+      stepNumber: merged.stepNumber || fallback.stepNumber,
+      resolvedImage: customImg || slot.studioImage,
+      textPos: slot.textPos,
+      visualPos: slot.visualPos,
+    };
+  });
 
   return (
-    <section className="bg-[#121417] text-white py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
-        {/* Achievements Band */}
+    <section className="bg-white text-[#121417] py-16 sm:py-24 border-b border-[#E2E4E8]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Clean Editorial Section Header */}
+        <RevealSection className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10 sm:mb-12">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#DB2A27]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
+              {extra?.processBadge || "How We Do It"}
+            </span>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#121417]">
+              {extra?.processTitle || "Precision Engineering From Foundry To Finish"}
+            </h2>
+          </div>
+
+          <Link
+            href="/about"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#121417] hover:text-[#DB2A27] transition-colors shrink-0"
+          >
+            <span>Manufacturing Standards</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#DB2A27]" />
+          </Link>
+        </RevealSection>
+
+        {/* Reference-Inspired Checkerboard Bento (1 Tall Portrait + 4x2 Alternating Grid) */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[1.18fr_repeat(4,1fr)] lg:grid-rows-2">
+          {/* Left Full-Height Architectural Interior Portrait */}
+          <div className="relative overflow-hidden rounded-xl bg-[#121417] min-h-[380px] sm:col-span-2 sm:min-h-[420px] lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:min-h-[504px]">
+            <Image
+              src="/uploads/process/process-atelier-portrait.jpg"
+              alt="Pylon architectural bath fittings studio craft"
+              fill
+              sizes="(max-width: 1024px) 100vw, 24vw"
+              className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.03]"
+            />
+          </div>
+
+          {/* 4 Process Text Tiles & 4 Clean Porcelain Studio Tiles */}
+          {normalizedSteps.map((step) => (
+            <Fragment key={step._id || step.stepNumber}>
+              <button
+                type="button"
+                onClick={() => setSelectedStep(step)}
+                className={`group text-left rounded-xl bg-[#ECEEF1] p-5 sm:p-6 min-h-[215px] lg:min-h-[244px] flex flex-col justify-between transition-colors duration-300 hover:bg-[#E3E6EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.textPos}`}
+              >
+                <div className="space-y-2.5">
+                  <span className="block font-mono text-[11px] font-semibold tracking-[0.2em] text-[#DB2A27]">
+                    STEP {step.stepNumber}
+                  </span>
+                  <h3 className="font-display text-base sm:text-[1.08rem] font-medium leading-[1.3] text-[#121417]">
+                    {step.title}
+                  </h3>
+                </div>
+
+                {step.shortDescription && (
+                  <p className="pt-4 text-[11px] sm:text-xs leading-relaxed text-slate-600 line-clamp-3">
+                    {step.shortDescription}
+                  </p>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedStep(step)}
+                aria-label={`Inspect ${step.title}`}
+                className={`group relative overflow-hidden rounded-xl bg-[#F7F8FA] min-h-[215px] lg:min-h-[244px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.visualPos}`}
+              >
+                <Image
+                  src={step.resolvedImage}
+                  alt={step.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 19vw"
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </button>
+            </Fragment>
+          ))}
+        </div>
+
+        {/* Minimalist Achievements Hairline Strip */}
         {achievements.length > 0 && (
-          <RevealSection className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#DB2A27]/15 via-white/[0.03] to-white/[0.02] p-8 sm:p-10">
+          <RevealSection className="mt-12 sm:mt-14 border-t border-[#E2E4E8] pt-8">
             <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
               {achievements.map((item) => (
-                <div key={item._id || item.title} className="space-y-1.5 border-l border-white/15 pl-5">
-                  <p className="font-display text-3xl sm:text-4xl font-extrabold text-white">
+                <div key={item._id || item.title} className="space-y-1 border-l border-[#E2E4E8] pl-4 sm:pl-5">
+                  <p className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#121417]">
                     <AnimatedCounter target={item.number} suffix={item.suffix || "+"} />
                   </p>
-                  <p className="text-xs sm:text-sm font-medium text-slate-300">{item.title}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                    {item.title}
+                  </p>
                 </div>
               ))}
             </div>
           </RevealSection>
         )}
+      </div>
 
-        {/* How We Do It — Lean Manufacturing Process (Replaces legacy Lorem Ipsum projects) */}
-        <div>
-          <RevealSection className="max-w-2xl mb-12">
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-red-400">
-              {extra?.processBadge || "Lean Manufacturing"}
-            </span>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              {extra?.processTitle || "How Do We Craft Pylon Fittings"}
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-300">
-              {extra?.processSubtitle ||
-                "From virgin brass ingots to mirror chrome bath fittings — disciplined production built for Indian plumbing standards."}
-            </p>
-          </RevealSection>
+      {/* Clean Architectural Process Step Detail Modal */}
+      {selectedStep && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="process-step-modal-title"
+          onClick={() => setSelectedStep(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0C0E]/75 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-[#E2E4E8] bg-white shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedStep(null)}
+              aria-label="Close step details"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E4E8] bg-white text-[#121417] transition hover:border-[#DB2A27] hover:bg-[#DB2A27] hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
 
-          <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step) => (
-              <div
-                key={step._id || step.title}
-                className="group overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] flex flex-col"
-              >
-                {step.image && (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                    <Image
-                      src={step.image}
-                      alt={step.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 25vw"
-                      className="object-cover opacity-85 transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute left-3 top-3 rounded-full bg-[#121417]/85 px-2.5 py-0.5 font-mono text-[11px] font-bold text-red-400 border border-white/10">
-                      STEP {step.stepNumber || "01"}
-                    </span>
-                  </div>
-                )}
+            <div className="grid grid-cols-1 sm:grid-cols-12">
+              <div className="relative aspect-square sm:aspect-auto sm:col-span-5 bg-[#F7F8FA]">
+                <Image
+                  src={selectedStep.resolvedImage}
+                  alt={selectedStep.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 280px"
+                  className="object-cover object-center"
+                />
+              </div>
 
-                <div className="p-5 flex-1 flex flex-col">
-                  {(step.subtitle || step.shortDescription) && (
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F87171]">
-                      {step.subtitle || step.shortDescription}
-                    </span>
-                  )}
-                  <h3 className="mt-1 font-display text-base font-bold text-white">
-                    {step.title}
+              <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                <div className="space-y-3 pr-6">
+                  <span className="inline-block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#DB2A27]">
+                    STEP {selectedStep.stepNumber}
+                  </span>
+                  <h3
+                    id="process-step-modal-title"
+                    className="font-display text-2xl font-semibold leading-snug text-[#121417]"
+                  >
+                    {selectedStep.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                    {step.shortDescription || (step.description ? step.description.replace(/<[^>]+>/g, " ") : "")}
-                  </p>
+                  {selectedStep.shortDescription && (
+                    <p className="text-sm font-medium leading-relaxed text-slate-700">
+                      {selectedStep.shortDescription}
+                    </p>
+                  )}
+                  {stripHtml(selectedStep.description) &&
+                    stripHtml(selectedStep.description) !== selectedStep.shortDescription && (
+                      <p className="text-sm leading-relaxed text-slate-600">
+                        {stripHtml(selectedStep.description)}
+                      </p>
+                    )}
+                </div>
+
+                <div className="pt-2 border-t border-[#E2E4E8]">
+                  <Link
+                    href="/about"
+                    onClick={() => setSelectedStep(null)}
+                    className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#121417] hover:text-[#DB2A27] transition-colors"
+                  >
+                    <span>Explore Full Process</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#DB2A27]" />
+                  </Link>
                 </div>
               </div>
-            ))}
-          </StaggerGrid>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

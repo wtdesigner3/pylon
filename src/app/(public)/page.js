@@ -51,17 +51,17 @@ export default async function HomePage() {
         extra={home.extra}
       />
 
+      <ProcessAndAchievements
+        processSteps={home.processSteps}
+        achievements={home.achievements}
+        extra={home.extra}
+      />
+
       <CollectionsShowcase
         subcategories={home.featuredSubcategories}
         featuredProducts={home.featuredProducts}
         extra={home.extra}
         showMrpGlobally={settings?.showMrpGlobally}
-      />
-
-      <ProcessAndAchievements
-        processSteps={home.processSteps}
-        achievements={home.achievements}
-        extra={home.extra}
       />
 
       <TestimonialsAndBlogs
