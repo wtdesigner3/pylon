@@ -110,17 +110,21 @@ export default function CompanyOverview({ about = {} }) {
         if (photoFrameRef.current) {
           gsap.fromTo(
             photoFrameRef.current,
-            { clipPath: "inset(0% 0% 10% 0%)", opacity: 0.45 },
             {
+              scale: 0.91,
+              clipPath: "inset(0% 5% 0% 5%)",
+              opacity: 0.75,
+            },
+            {
+              scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
               opacity: 1,
-              duration: 0.95,
-              ease: "power3.out",
-              clearProps: "clipPath,opacity",
+              ease: "none",
               scrollTrigger: {
                 trigger: photoFrameRef.current,
-                start: "top 88%",
-                once: true,
+                start: "top 92%",
+                end: "center 52%",
+                scrub: 0.75,
               },
             }
           );
@@ -129,16 +133,15 @@ export default function CompanyOverview({ about = {} }) {
         if (photoParallaxRef.current && photoFrameRef.current) {
           gsap.fromTo(
             photoParallaxRef.current,
-            { scale: 1.09, yPercent: 4 },
+            { scale: 1 },
             {
-              scale: 1.02,
-              yPercent: -4,
+              scale: 1.15,
               ease: "none",
               scrollTrigger: {
                 trigger: photoFrameRef.current,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: true,
+                scrub: 0.75,
               },
             }
           );
@@ -206,7 +209,7 @@ export default function CompanyOverview({ about = {} }) {
         <div className="mx-auto mt-12 sm:mt-16 max-w-6xl">
           <div
             ref={photoFrameRef}
-            className="relative h-[260px] sm:h-[370px] lg:h-[430px] w-full overflow-hidden bg-[#F6F7F8]"
+            className="relative h-[260px] sm:h-[370px] lg:h-[430px] w-full overflow-hidden bg-[#F6F7F8] will-change-transform"
           >
             <div
               ref={photoParallaxRef}
