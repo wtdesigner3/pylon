@@ -163,6 +163,38 @@ const DEFAULT_HOME_DATA = {
   categories: [],
 };
 
+function pickShowcaseProducts(allProducts = [], categories = [], perCategory = 5) {
+  const byCategory = new Map(categories.map((c) => [c.slug, []]));
+  const seenImages = new Set();
+
+  // Prefer crisp isolated studio images in /uploads/product/ first so carousel cutouts float cleanly on white
+  const ordered = [...allProducts].sort((a, b) => {
+    const aIsStudio = String(a.image || "").startsWith("/uploads/product/") ? 0 : 1;
+    const bIsStudio = String(b.image || "").startsWith("/uploads/product/") ? 0 : 1;
+    return aIsStudio - bIsStudio;
+  });
+
+  for (const prod of ordered) {
+    const catSlug = prod?.category?.slug;
+    if (!catSlug || !byCategory.has(catSlug)) continue;
+    const bucket = byCategory.get(catSlug);
+    if (bucket.length >= perCategory) continue;
+    if (!prod.image || seenImages.has(prod.image)) continue;
+    seenImages.add(prod.image);
+    bucket.push(prod);
+  }
+
+  // Round-robin interleave so "All" view displays varied categories side-by-side
+  const result = [];
+  for (let round = 0; round < perCategory; round++) {
+    for (const cat of categories) {
+      const bucket = byCategory.get(cat.slug) || [];
+      if (bucket[round]) result.push(bucket[round]);
+    }
+  }
+  return result;
+}
+
 export const getHomePageData = cache(async () => {
   if (!isDbConfigured()) {
     return DEFAULT_HOME_DATA;
@@ -181,7 +213,7 @@ export const getHomePageData = cache(async () => {
       blogs,
       categories,
       featuredSubcategories,
-      featuredProducts,
+      allActiveProducts,
     ] = await Promise.all([
       Banner.find({ status: "active" }).sort({ sort: 1 }).lean(),
       HomeAbout.findOne().lean(),
@@ -197,13 +229,15 @@ export const getHomePageData = cache(async () => {
         .sort({ isFeatured: -1, isNew2026: -1, sort: 1 })
         .limit(12)
         .lean(),
-      Product.find({ isActive: true })
+      Product.find({ isActive: true, image: { $ne: "" } })
         .populate("category", "name slug")
         .populate("subcategory", "name slug")
-        .sort({ isNew2026: -1, isFeatured: -1, sort: 1 })
-        .limit(8)
+        .sort({ isFeatured: -1, sort: 1, legacyId: 1 })
+        .select("name slug sku category subcategory material finish description image isFeatured isNew2026 mrp showMrp")
         .lean(),
     ]);
+
+    const featuredProducts = pickShowcaseProducts(allActiveProducts, categories, 5);
 
     return serialize({
       banners: banners?.length ? banners : DEFAULT_HOME_DATA.banners,

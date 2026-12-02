@@ -58,6 +58,7 @@ export default async function HomePage() {
       />
 
       <CollectionsShowcase
+        categories={home.categories}
         subcategories={home.featuredSubcategories}
         featuredProducts={home.featuredProducts}
         extra={home.extra}
