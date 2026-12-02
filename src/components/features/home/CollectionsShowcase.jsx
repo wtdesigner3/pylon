@@ -294,7 +294,7 @@ export default function CollectionsShowcase({
                               : "opacity-0 translate-y-2 pointer-events-none select-none"
                           }`}
                         >
-                          <h3 className="font-display text-2xl sm:text-[1.95rem] font-semibold tracking-tight text-[#121417]">
+                          <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#121417]">
                             <Link
                               href={`/product-detail/${product.slug}`}
                               draggable={false}
