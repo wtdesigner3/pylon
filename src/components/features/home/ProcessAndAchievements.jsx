@@ -90,6 +90,7 @@ export default function ProcessAndAchievements({
   processSteps = [],
   achievements = [],
   extra = {},
+  showMilestones = true,
 }) {
   const [selectedStep, setSelectedStep] = useState(null);
 
@@ -197,8 +198,8 @@ export default function ProcessAndAchievements({
           ))}
         </div>
 
-        {/* Minimalist Achievements Hairline Strip */}
-        {achievements.length > 0 && (
+        {/* Minimalist Achievements Hairline Strip (when rendered standalone outside homepage) */}
+        {showMilestones && achievements.length > 0 && (
           <RevealSection className="mt-12 sm:mt-14 border-t border-[#E2E4E8] pt-8">
             <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
               {achievements.map((item) => (

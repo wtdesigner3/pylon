@@ -4,37 +4,44 @@ import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { RevealSection } from "@/components/animations/MotionPrimitives";
 import PendantLampGlow from "@/components/features/home/PendantLampGlow";
 
-const CATEGORY_FALLBACK_IMAGES = {
-  "bathroom-faucets": "/uploads/categories/cat-faucets.jpg",
-  "bath-accessories": "/uploads/categories/cat-accessories.jpg",
-  essentials: "/uploads/categories/cat-essentials.jpg",
-  allied: "/uploads/categories/cat-allied.jpg",
+const CATEGORY_BRIGHT_IMAGES = {
+  "bathroom-faucets": "/uploads/categories/cat-faucets-bright.jpg",
+  "bath-accessories": "/uploads/categories/cat-accessories-bright.jpg",
+  essentials: "/uploads/categories/cat-essentials-bright.jpg",
+  allied: "/uploads/categories/cat-allied-bright.jpg",
 };
+
+const LEGACY_DARK_CATEGORY_IMAGES = new Set([
+  "/uploads/categories/cat-faucets.jpg",
+  "/uploads/categories/cat-accessories.jpg",
+  "/uploads/categories/cat-essentials.jpg",
+  "/uploads/categories/cat-allied.jpg",
+]);
 
 const FALLBACK_CATEGORIES = [
   {
     _id: "c1",
     name: "Bathroom Faucets",
     slug: "bathroom-faucets",
-    image: "/uploads/categories/cat-faucets.jpg",
+    image: "/uploads/categories/cat-faucets-bright.jpg",
   },
   {
     _id: "c2",
     name: "Bathroom Accessories",
     slug: "bath-accessories",
-    image: "/uploads/categories/cat-accessories.jpg",
+    image: "/uploads/categories/cat-accessories-bright.jpg",
   },
   {
     _id: "c3",
     name: "Essentials",
     slug: "essentials",
-    image: "/uploads/categories/cat-essentials.jpg",
+    image: "/uploads/categories/cat-essentials-bright.jpg",
   },
   {
     _id: "c4",
     name: "Allied",
     slug: "allied",
-    image: "/uploads/categories/cat-allied.jpg",
+    image: "/uploads/categories/cat-allied-bright.jpg",
   },
 ];
 
@@ -45,37 +52,35 @@ function CategoryTile({
   sizes = "(max-width: 768px) 100vw, 33vw",
   spotlightTopRim = false,
 }) {
-  const imgSrc = cat.image || CATEGORY_FALLBACK_IMAGES[cat.slug] || "/uploads/categories/cat-faucets.jpg";
+  const rawImg = (cat.image || "").trim();
+  const imgSrc =
+    !rawImg || LEGACY_DARK_CATEGORY_IMAGES.has(rawImg)
+      ? CATEGORY_BRIGHT_IMAGES[cat.slug] || "/uploads/categories/cat-faucets-bright.jpg"
+      : rawImg;
 
   return (
     <Link
       href={`/category/${cat.slug}`}
-      className={`group relative block overflow-hidden border border-white/10 bg-[#121417] shadow-[0_-8px_32px_-18px_rgba(255,235,198,0.22)] transition-all duration-300 hover:border-amber-100/25 hover:shadow-[0_0_32px_-12px_rgba(255,235,198,0.18)] ${className}`}
+      className={`group relative block overflow-hidden rounded-xl bg-[#181A1F] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.92)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_60px_-12px_rgba(0,0,0,0.96),0_0_28px_-10px_rgba(255,235,198,0.16)] ${className}`}
     >
-      {/* Subtle warm top rim catchlight from the compact pendant lamp */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent ${
-          spotlightTopRim ? "via-amber-100/45" : "via-amber-100/25"
-        } to-transparent opacity-80 group-hover:via-[#DB2A27]/80 transition-colors`}
-      />
-
       <Image
         src={imgSrc}
         alt={cat.alt || cat.name}
         fill
         priority={priority}
+        loading={priority ? undefined : "eager"}
         sizes={sizes}
-        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+        className={`object-cover ${spotlightTopRim ? "object-[50%_56%]" : "object-center"
+          } brightness-[0.86] contrast-[1.06] saturate-[0.96] transition-transform duration-700 ease-out group-hover:scale-105`}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C0E]/90 via-[#0B0C0E]/25 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090A0C]/80 via-[#090A0C]/25 to-[#090A0C]/14" />
 
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
-        <h3 className="font-display text-lg sm:text-xl font-medium tracking-wide text-white transition-colors group-hover:text-white">
+        <h3 className="font-display text-lg sm:text-xl font-medium tracking-wide text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.5)] transition-colors group-hover:text-white">
           {cat.name}
         </h3>
         <ArrowDownRight
-          className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90 transition-all duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-[#DB2A27]"
+          className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/95 drop-shadow-sm transition-all duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-[#DB2A27]"
           aria-hidden="true"
         />
       </div>

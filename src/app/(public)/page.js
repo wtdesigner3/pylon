@@ -5,6 +5,7 @@ import CategoryHighlights from "@/components/features/home/CategoryHighlights";
 import CollectionsShowcase from "@/components/features/home/CollectionsShowcase";
 import CompanyOverview from "@/components/features/home/CompanyOverview";
 import ProcessAndAchievements from "@/components/features/home/ProcessAndAchievements";
+import MilestoneSection from "@/components/features/home/MilestoneSection";
 import ArchitecturalCtaSection from "@/components/features/home/ArchitecturalCtaSection";
 import TestimonialsAndBlogs from "@/components/features/home/TestimonialsAndBlogs";
 
@@ -56,7 +57,10 @@ export default async function HomePage() {
         processSteps={home.processSteps}
         achievements={home.achievements}
         extra={home.extra}
+        showMilestones={false}
       />
+
+      <MilestoneSection achievements={home.achievements} />
 
       <CollectionsShowcase
         categories={home.categories}
