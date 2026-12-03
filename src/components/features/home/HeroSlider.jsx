@@ -20,6 +20,35 @@ export default function HeroSlider({ banners = [] }) {
   };
 
   useEffect(() => {
+    if (typeof window === "undefined" || window.location.hash) return;
+    let userInteracted = false;
+    const markUser = () => {
+      userInteracted = true;
+    };
+    window.addEventListener("wheel", markUser, { passive: true, once: true });
+    window.addEventListener("touchstart", markUser, { passive: true, once: true });
+    window.addEventListener("keydown", markUser, { passive: true, once: true });
+
+    const snapIfGlitchOffset = () => {
+      if (!userInteracted && window.scrollY > 0 && window.scrollY < 100) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    };
+
+    snapIfGlitchOffset();
+    const raf = requestAnimationFrame(snapIfGlitchOffset);
+    window.addEventListener("load", snapIfGlitchOffset);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", snapIfGlitchOffset);
+      window.removeEventListener("wheel", markUser);
+      window.removeEventListener("touchstart", markUser);
+      window.removeEventListener("keydown", markUser);
+    };
+  }, []);
+
+  useEffect(() => {
     if (paused || slides.length <= 1) return;
     const t = setInterval(() => {
       setSlideState((prev) => {
@@ -35,7 +64,7 @@ export default function HeroSlider({ banners = [] }) {
   return (
     <section className="relative bg-[#0B0C0E] text-white">
       {/* Full-Bleed Architectural Showcase Stage (No Bottom Spec Ribbon) */}
-      <div className="group relative h-[520px] sm:h-[600px] lg:h-[calc(100vh-4rem)] lg:min-h-[600px] lg:max-h-[780px] w-full overflow-hidden bg-[#0B0C0E]">
+      <div className="group relative h-[calc(100svh-65px)] min-h-[500px] sm:min-h-[560px] w-full overflow-hidden bg-[#0B0C0E]">
         {slides.map((slide, idx) => {
           const isCurrent = idx === active;
           const isExiting = idx === exiting;

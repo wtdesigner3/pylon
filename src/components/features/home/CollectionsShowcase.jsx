@@ -182,7 +182,7 @@ export default function CollectionsShowcase({
 
         {/* Draggable / Swipeable Centered 3-Slide Swiper Carousel */}
         {carouselSlides.length > 0 && (
-          <div className="relative mt-10 sm:mt-14 select-none">
+          <div className="relative mt-10 sm:mt-14 min-h-[430px] sm:min-h-[490px] select-none">
             {visibleProducts.length > 1 && (
               <>
                 <button
