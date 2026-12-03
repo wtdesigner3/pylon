@@ -93,6 +93,21 @@
   animation: pylonKb0 22s ease-in-out infinite alternate;
 }
 
+@keyframes pylonPopIn {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.pylon-pop-in {
+  animation: pylonPopIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Rich HTML content rendered from CKEditor (Product specs, About, Blog) */
 .pylon-prose {
   color: #334155;
@@ -204,4 +219,99 @@
 
 .pylon-prose .text-left {
   text-align: left;
+}
+
+/* Editorial article detail reading rhythm on warm canvas */
+.pylon-prose-editorial {
+  font-size: 1rem;
+  line-height: 1.82;
+  color: #3a414a;
+}
+
+.pylon-prose-editorial h2 {
+  font-size: 1.5rem;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: #14171c;
+  margin-top: 2.15rem;
+  margin-bottom: 0.85rem;
+}
+
+.pylon-prose-editorial h3 {
+  font-size: 1.2rem;
+  line-height: 1.35;
+  color: #14171c;
+  margin-top: 1.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.pylon-prose-editorial p {
+  margin-bottom: 1.15rem;
+}
+
+.pylon-prose-editorial img {
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  height: auto;
+}
+
+.pylon-prose-editorial blockquote {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #eae8e1;
+  border-left: 3px solid #db2a27;
+  border-radius: 0.75rem;
+  padding: 1.5rem 1.75rem 1.5rem 2.75rem;
+  margin: 1.75rem 0;
+  color: #14171c;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.65;
+  box-shadow: 0 4px 16px rgba(18, 20, 23, 0.03);
+}
+
+.pylon-prose-editorial blockquote::before {
+  content: "\201C";
+  position: absolute;
+  left: 1rem;
+  top: 0.9rem;
+  font-family: Georgia, serif;
+  font-size: 2.25rem;
+  line-height: 1;
+  color: #d1d5db;
+}
+
+.pylon-prose-editorial blockquote cite {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-style: normal;
+  color: #6b7280;
+}
+
+.pylon-prose-editorial pre {
+  background-color: #121417;
+  color: #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  font-size: 0.85rem;
+}
+
+.pylon-prose-editorial code {
+  background-color: #eceae3;
+  color: #14171c;
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.35rem;
+  font-size: 0.875em;
+}
+
+.pylon-prose-editorial pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
 }

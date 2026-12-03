@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { ArrowLeft, Calendar, User } from "lucide-react";
-import { getBlogBySlug, getRedirectForPath } from "@/lib/public-data";
+import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { getBlogBySlug, getPageBanner, getRedirectForPath } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildSeoMetadata, getSiteBaseUrl } from "@/lib/seo";
+import { escapeHtml, sanitizeRichHtml, stripHtmlToText } from "@/lib/sanitize";
 import PageBanner from "@/components/layout/PageBanner";
 
 export const revalidate = 120;
@@ -36,7 +37,10 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
-  const data = await getBlogBySlug(slug);
+  const [data, journalBanner] = await Promise.all([
+    getBlogBySlug(slug),
+    getPageBanner("blogs"),
+  ]);
 
   if (!data?.blog) {
     const dbRedirect = await getRedirectForPath(`/blog-detail/${slug}`);
@@ -56,6 +60,11 @@ export default async function BlogDetailPage({ params }) {
         year: "numeric",
       })
     : "";
+
+  const fallbackHtml = blog.excerpt ? `<p>${escapeHtml(blog.excerpt)}</p>` : "";
+  const safeContentHtml = sanitizeRichHtml(blog.content || fallbackHtml);
+  const plainWords = stripHtmlToText(safeContentHtml).split(/\s+/).filter(Boolean).length;
+  const readingMinutes = plainWords > 0 ? Math.max(1, Math.ceil(plainWords / 200)) : 0;
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -93,99 +102,157 @@ export default async function BlogDetailPage({ params }) {
       />
 
       <PageBanner
-        title={blog.title}
-        eyebrow="Design Journal"
-        image={blog.coverImage || "/uploads/catalogue-2026/showroom-clean.jpg"}
+        title={journalBanner?.title || "Pylon Bath Design Journal"}
+        subtitle={
+          journalBanner?.subtitle ||
+          "Editorial perspectives, architectural guides, and bathware technical insights."
+        }
+        eyebrow={blog.category || "Design Journal"}
+        image={journalBanner?.image || "/uploads/catalogue-2026/showroom-clean.jpg"}
         breadcrumbs={[
           { label: "Journal", href: "/blogs" },
           { label: blog.title },
         ]}
+        headingAs="p"
       />
 
-      <section className="bg-white py-[60px]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-12 lg:grid-cols-12">
-          <article className="lg:col-span-8 space-y-6">
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 border-b border-[#E2E4E8] pb-4">
-              {dateStr && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-[#DB2A27]" />
-                  {dateStr}
-                </span>
+      <section className="bg-[#F7F6F2] py-10 sm:py-14 lg:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            {/* Left Column: Title -> Image -> Author/Date -> Rich HTML Content */}
+            <article className="lg:col-span-8 min-w-0">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15] text-[#14171C]">
+                {blog.title}
+              </h1>
+
+              {blog.coverImage && (
+                <div className="mt-6 relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E5E3DC] bg-[#EAEBE6]">
+                  <Image
+                    src={blog.coverImage}
+                    alt={blog.alt || blog.title}
+                    fill
+                    priority
+                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 66vw"
+                    className="object-cover"
+                  />
+                </div>
               )}
-              <span className="inline-flex items-center gap-1.5">
-                <User className="h-4 w-4 text-[#DB2A27]" />
-                {blog.author || "Pylon Editorial Team"}
-              </span>
-            </div>
 
-            {blog.coverImage && (
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl border border-[#E2E4E8] bg-[#F6F7F8]">
-                <Image
-                  src={blog.coverImage}
-                  alt={blog.alt || blog.title}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 66vw"
-                  className="object-cover"
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E1DA] pb-4 text-xs text-[#5C6470]">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#14171C] text-[10px] font-bold uppercase text-white">
+                    {(blog.author || "P").trim().charAt(0)}
+                  </span>
+                  <span className="font-semibold text-[#14171C]">
+                    {blog.author || "Pylon Editorial Team"}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4">
+                  {dateStr && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-[#8A919C]" />
+                      <time dateTime={blog.publishedAt}>{dateStr}</time>
+                    </span>
+                  )}
+                  {readingMinutes > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-[#8A919C]" />
+                      {readingMinutes} min read
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {safeContentHtml && (
+                <div
+                  className="pylon-prose pylon-prose-editorial mt-7"
+                  dangerouslySetInnerHTML={{ __html: safeContentHtml }}
                 />
-              </div>
-            )}
+              )}
 
-            <div
-              className="pylon-prose"
-              dangerouslySetInnerHTML={{ __html: blog.content || `<p>${blog.excerpt || ""}</p>` }}
-            />
-
-            <div className="pt-6 border-t border-[#E2E4E8]">
-              <Link
-                href="/blogs"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#DB2A27] hover:underline"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to All Journal Articles
-              </Link>
-            </div>
-          </article>
-
-          <aside className="lg:col-span-4 space-y-6">
-            {recentBlogs.length > 0 && (
-              <div className="rounded-3xl border border-[#E2E4E8] bg-[#F6F7F8] p-6 space-y-4">
-                <h2 className="font-display text-base font-bold text-[#121417]">
-                  Recent Articles
-                </h2>
-                <ul className="divide-y divide-slate-200/70">
-                  {recentBlogs.map((item) => (
-                    <li key={item._id} className="py-3 first:pt-0 last:pb-0">
-                      <Link
-                        href={`/blog-detail/${item.slug}`}
-                        className="text-sm font-semibold text-[#121417] hover:text-[#DB2A27] line-clamp-2"
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#E3E1DA] pt-6">
+                {Array.isArray(blog.tags) && blog.tags.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {blog.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-[#E3E1DA] bg-white px-2.5 py-1 text-[11px] font-medium text-[#4B5563]"
                       >
-                        {item.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span />
+                )}
 
-            <div className="rounded-3xl bg-[#121417] p-6 text-white space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-red-400">
-                2026–27 Series
-              </p>
-              <h3 className="font-display text-lg font-bold">
-                Explore Pylon Solid Brass & SS-304 Collections
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Browse specifications for faucets, concealed diverters, and anti-cockroach floor drainers.
-              </p>
-              <Link
-                href="/products"
-                className="inline-flex items-center justify-center rounded-xl bg-[#DB2A27] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#B91E1C]"
-              >
-                Browse All Fittings
-              </Link>
-            </div>
-          </aside>
+                <Link
+                  href="/blogs"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#14171C] underline decoration-[#9CA3AF] underline-offset-4 transition-colors hover:text-[#DB2A27] hover:decoration-[#DB2A27]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Journal
+                </Link>
+              </div>
+            </article>
+
+            {/* Right Sticky Column: Related Blogs Only */}
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-[#14171C]">
+                    Related Blogs
+                  </h2>
+                  <Link
+                    href="/blogs"
+                    className="text-xs font-medium text-[#5C6470] underline underline-offset-4 transition-colors hover:text-[#14171C]"
+                  >
+                    View All
+                  </Link>
+                </div>
+
+                {recentBlogs.length > 0 ? (
+                  <div className="space-y-3">
+                    {recentBlogs.map((item) => (
+                      <Link
+                        key={item._id}
+                        href={`/blog-detail/${item.slug}`}
+                        className="group flex items-center gap-3.5 rounded-xl border border-[#EAE8E1] bg-white p-3 transition-all duration-200 hover:border-[#D4D0C5] hover:shadow-[0_8px_24px_rgba(18,20,23,0.06)]"
+                      >
+                        <div className="relative h-[68px] w-[84px] shrink-0 overflow-hidden rounded-lg bg-[#EAEBE6]">
+                          <Image
+                            src={item.coverImage || "/uploads/catalogue-2026/showroom-clean.jpg"}
+                            alt={item.alt || item.title}
+                            fill
+                            unoptimized
+                            sizes="96px"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          {item.category && (
+                            <span className="inline-block rounded-md bg-[#FFF4E5] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#9A5B13]">
+                              {item.category}
+                            </span>
+                          )}
+                          <h3 className="mt-1.5 font-display text-[13.5px] font-bold leading-snug text-[#14171C] line-clamp-2 transition-colors group-hover:text-[#DB2A27]">
+                            {item.title}
+                          </h3>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-[#EAE8E1] bg-white p-5 text-xs text-[#5C6470]">
+                    More articles from our Bath Fittings Journal will appear here soon.
+                  </div>
+                )}
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </>

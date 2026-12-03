@@ -1,4 +1,5 @@
-import { Mail, MessageCircle, Phone, Wrench } from "lucide-react";
+import { Mail, Phone, Wrench } from "lucide-react";
+import WhatsAppIcon from "@/components/core/WhatsAppIcon";
 import PylonBrandMark from "@/components/core/PylonBrandMark";
 
 export default function MaintenanceScreen({ settings }) {
@@ -51,7 +52,7 @@ export default function MaintenanceScreen({ settings }) {
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 rounded-2xl bg-[#DB2A27] px-4 py-3.5 text-sm font-semibold text-white hover:bg-[#B91E1C] transition"
           >
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon className="h-4 w-4" />
             WhatsApp Desk
           </a>
         </div>

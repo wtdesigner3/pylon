@@ -8,9 +8,13 @@ export default function PageBanner({
   eyebrow = "Pylon Bath Fittings",
   image = "/uploads/catalogue-2026/hero-faucet.jpeg",
   breadcrumbs = [],
+  headingAs = "h1",
 }) {
+  const HeadingTag =
+    headingAs === "p" || headingAs === "div" || headingAs === "h2" ? headingAs : "h1";
+
   return (
-    <section className="relative overflow-hidden bg-[#121417] text-white">
+    <section className="relative overflow-hidden bg-[#0E1014] text-white">
       {image && (
         <Image
           src={image}
@@ -18,10 +22,17 @@ export default function PageBanner({
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center opacity-30"
+          className="object-cover object-center opacity-90"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#121417] via-[#121417]/85 to-[#2D1415]/50" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, #0E1014 0%, rgba(14, 16, 20, 0.94) 38%, rgba(14, 16, 20, 0.62) 64%, rgba(14, 16, 20, 0.14) 88%, rgba(14, 16, 20, 0.04) 100%)",
+        }}
+      />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-11">
         {breadcrumbs.length > 0 && (
@@ -50,9 +61,9 @@ export default function PageBanner({
           {eyebrow}
         </span>
 
-        <h1 className="mt-4 sm:mt-5 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white max-w-3xl">
+        <HeadingTag className="mt-4 sm:mt-5 font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white max-w-3xl">
           {title}
-        </h1>
+        </HeadingTag>
 
         {subtitle && (
           <p className="mt-3.5 sm:mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">

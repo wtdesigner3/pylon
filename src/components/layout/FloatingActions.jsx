@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import WhatsAppIcon from "@/components/core/WhatsAppIcon";
 
 export default function FloatingActions({ whatsappNumber = "919873253613" }) {
   const cleanWa = (whatsappNumber || "919873253613").replace(/\D/g, "");
@@ -16,7 +16,7 @@ export default function FloatingActions({ whatsappNumber = "919873253613" }) {
         aria-label="Chat with Pylon Bath Fittings on WhatsApp"
         className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl hover:scale-105 hover:bg-[#1ebe5d] transition"
       >
-        <MessageCircle className="h-6 w-6" />
+        <WhatsAppIcon className="h-6 w-6" />
       </a>
     </div>
   );

@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronUp,
   FileDown,
-  MessageCircle,
   Send,
 } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -17,6 +16,7 @@ import { A11y, Autoplay, Keyboard } from "swiper/modules";
 import "swiper/css";
 import ProductCard from "@/components/features/ProductCard";
 import { useEnquiryModal } from "@/components/core/EnquiryModalProvider";
+import WhatsAppIcon from "@/components/core/WhatsAppIcon";
 import { sanitizeRichHtml, stripHtmlToText } from "@/lib/sanitize";
 import { cleanProductSummary } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ function DetailGallery({ product, allImages, activeImage, onSelectImage }) {
   const pngCutout = isPngAsset(activeImage);
 
   return (
-    <div className="lg:sticky lg:top-28 space-y-4">
+    <div className="space-y-4">
       <div className="relative flex aspect-square max-h-[540px] w-full items-center justify-center overflow-hidden rounded-[28px] border border-[#E5E7EB] bg-gradient-to-b from-[#F4F6F9] via-[#ECEFF4] to-[#E2E6ED] p-8 sm:p-12 shadow-[0_12px_36px_rgba(17,24,39,0.06)]">
         {/* Studio spotlight ceiling glow */}
         <div
@@ -222,7 +222,7 @@ function RelatedProductsCarousel({ related, title, showMrpGlobally, collectionSl
               <ArrowRight className="h-4 w-4" />
             </button>
             <Link
-              href={collectionSlug ? `/collection/${collectionSlug}` : "/products"}
+              href={collectionSlug ? `/products/${collectionSlug}` : "/products"}
               className="ml-1 hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#E2E4E8] bg-white px-4 py-2 text-xs font-semibold text-[#121417] transition hover:border-[#121417]"
             >
               View Series <ArrowRight className="h-3.5 w-3.5" />
@@ -315,8 +315,8 @@ export default function ProductDetailView({ product, related = [], settings }) {
       {/* Primary Product Detail Section */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-          {/* Left Showcase Gallery Column */}
-          <div className="lg:col-span-6">
+          {/* Left Sticky Showcase Gallery Column */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24">
             <DetailGallery
               product={product}
               allImages={allImages}
@@ -350,7 +350,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                 <>
                   <span>/</span>
                   <Link
-                    href={`/collection/${product.subcategory.slug}`}
+                    href={`/products/${product.subcategory.slug}`}
                     className="text-[#121417] font-semibold"
                   >
                     {product.subcategory.name}
@@ -431,6 +431,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                     productName: product.name,
                     productSku: product.sku || "",
                     productId: product._id || "",
+                    productImage: activeImage || product.image || "",
                   })
                 }
                 className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#121417] px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-[#DB2A27] cursor-pointer"
@@ -445,7 +446,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                 rel="noopener noreferrer"
                 className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 text-sm font-semibold text-[#121417] transition hover:border-[#121417] hover:bg-[#F3F4F6]"
               >
-                <MessageCircle className="h-4 w-4 text-[#0F9D58]" />
+                <WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" />
                 WhatsApp Quote
               </a>
 

@@ -87,22 +87,79 @@ export const getCatalogNavigation = cache(async () => {
   if (!isDbConfigured()) return { categories: [], subcategories: [] };
   try {
     await connectDB();
-    const [categories, subcategories, counts] = await Promise.all([
+    const [categories, subcategories, products] = await Promise.all([
       Category.find({ isActive: true }).sort({ sort: 1, name: 1 }).lean(),
       Subcategory.find({ isActive: true }).populate("category", "name slug").sort({ sort: 1, name: 1 }).lean(),
-      Product.aggregate([
-        { $match: { isActive: true, subcategory: { $ne: null } } },
-        { $group: { _id: "$subcategory", count: { $sum: 1 } } },
-      ]),
+      Product.find({ isActive: true })
+        .select("name slug sku image category subcategory material isFeatured sort")
+        .sort({ isFeatured: -1, sort: 1, name: 1 })
+        .lean(),
     ]);
 
-    const countMap = new Map(counts.map((c) => [c._id.toString(), c.count]));
-    const enrichedSubs = subcategories.map((sub) => ({
-      ...sub,
-      productCount: countMap.get(sub._id.toString()) || 0,
-    }));
+    // Prefer clean PNG studio cutouts first when choosing preview items
+    const sortedProducts = [...products].sort((a, b) => {
+      const aPng = /\.png(?:$|\?)/i.test(a.image || "") ? 0 : 1;
+      const bPng = /\.png(?:$|\?)/i.test(b.image || "") ? 0 : 1;
+      return aPng - bPng;
+    });
 
-    return serialize({ categories, subcategories: enrichedSubs });
+    const subCountMap = new Map();
+    const subPreviewMap = new Map();
+    const catCountMap = new Map();
+    const catPreviewMap = new Map();
+
+    for (const prod of sortedProducts) {
+      const catId = prod.category?.toString();
+      const subId = prod.subcategory?.toString();
+      const mini = {
+        _id: prod._id,
+        name: prod.name,
+        slug: prod.slug,
+        sku: prod.sku || "",
+        image: prod.image || "",
+        material: prod.material || "",
+      };
+
+      if (catId) {
+        catCountMap.set(catId, (catCountMap.get(catId) || 0) + 1);
+        const list = catPreviewMap.get(catId) || [];
+        if (list.length < 6) {
+          list.push(mini);
+          catPreviewMap.set(catId, list);
+        }
+      }
+
+      if (subId) {
+        subCountMap.set(subId, (subCountMap.get(subId) || 0) + 1);
+        const list = subPreviewMap.get(subId) || [];
+        if (list.length < 6) {
+          list.push(mini);
+          subPreviewMap.set(subId, list);
+        }
+      }
+    }
+
+    const enrichedSubs = subcategories.map((sub) => {
+      const idStr = sub._id.toString();
+      const previews = subPreviewMap.get(idStr) || [];
+      return {
+        ...sub,
+        productCount: subCountMap.get(idStr) || 0,
+        previewImage: sub.image || previews[0]?.image || "",
+        previewProducts: previews,
+      };
+    });
+
+    const enrichedCats = categories.map((cat) => {
+      const idStr = cat._id.toString();
+      return {
+        ...cat,
+        productCount: catCountMap.get(idStr) || 0,
+        previewProducts: catPreviewMap.get(idStr) || [],
+      };
+    });
+
+    return serialize({ categories: enrichedCats, subcategories: enrichedSubs });
   } catch {
     return { categories: [], subcategories: [] };
   }
@@ -422,13 +479,27 @@ export const getBlogBySlug = cache(async (slug) => {
     const blog = await Blog.findOne({ slug, isPublished: true }).lean();
     if (!blog) return null;
 
-    const recentBlogs = await Blog.find({
+    const candidateBlogs = await Blog.find({
       _id: { $ne: blog._id },
       isPublished: true,
     })
       .sort({ publishedAt: -1 })
-      .limit(5)
+      .limit(20)
       .lean();
+
+    const currentCat = (blog.category || "").toLowerCase();
+    const currentTags = new Set((blog.tags || []).map((t) => String(t).toLowerCase()));
+    const recentBlogs = [...candidateBlogs]
+      .sort((a, b) => {
+        const aScore =
+          ((a.category || "").toLowerCase() === currentCat && currentCat ? 2 : 0) +
+          ((a.tags || []).some((t) => currentTags.has(String(t).toLowerCase())) ? 1 : 0);
+        const bScore =
+          ((b.category || "").toLowerCase() === currentCat && currentCat ? 2 : 0) +
+          ((b.tags || []).some((t) => currentTags.has(String(t).toLowerCase())) ? 1 : 0);
+        return bScore - aScore;
+      })
+      .slice(0, 5);
 
     return serialize({ blog, recentBlogs });
   } catch (err) {

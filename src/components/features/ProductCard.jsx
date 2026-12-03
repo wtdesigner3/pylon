@@ -1,12 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { cleanProductSummary } from "@/lib/utils";
 
 export default function ProductCard({ product, showMrpGlobally = false }) {
   const displayMrp = Boolean(showMrpGlobally && product.showMrp && Number(product.mrp) > 0);
   const detailHref = `/product-detail/${product.slug}`;
-  const seriesLabel = product.subcategory?.name || product.category?.name || "";
   const footerMeta = product.sku || product.material || product.finish || "Solid Brass";
   const isPngCutout =
     typeof product.image === "string" &&
@@ -42,25 +40,15 @@ export default function ProductCard({ product, showMrpGlobally = false }) {
             Studio Image Coming Soon
           </div>
         )}
-
-        {seriesLabel && (
-          <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#121417]/80 shadow-xs ring-1 ring-black/[0.05] backdrop-blur-sm">
-            {seriesLabel}
-          </span>
-        )}
       </Link>
 
       {/* Structured Editorial Body & Action Row */}
-      <div className="flex flex-1 flex-col px-2 pt-4 pb-1">
+      <div className="flex flex-1 flex-col justify-between px-2 pt-3.5 pb-1">
         <h3 className="font-display text-[15px] sm:text-base font-semibold tracking-tight leading-snug text-[#121417] line-clamp-1 transition-colors group-hover:text-[#DB2A27]">
           <Link href={detailHref}>{product.name}</Link>
         </h3>
 
-        <p className="mt-1.5 min-h-[2.25rem] text-xs font-normal leading-relaxed text-slate-500 line-clamp-2">
-          {cleanProductSummary(product)}
-        </p>
-
-        <div className="mt-4 pt-3.5 border-t border-[#ECEEF1] flex items-center justify-between gap-3">
+        <div className="mt-3.5 pt-3 border-t border-[#ECEEF1] flex items-center justify-between gap-3">
           {displayMrp ? (
             <span className="shrink-0 font-display text-sm font-semibold text-[#121417] tabular-nums">
               ₹{Number(product.mrp).toLocaleString("en-IN")}

@@ -1,11 +1,12 @@
-import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import {
+  getAllActiveProducts,
   getCatalogNavigation,
   getCategoryWithProducts,
   getPublicSettings,
   getRedirectForPath,
 } from "@/lib/public-data";
+import { stripHtmlToText } from "@/lib/sanitize";
 import { buildBreadcrumbJsonLd, buildSeoMetadata } from "@/lib/seo";
 import PageBanner from "@/components/layout/PageBanner";
 import ProductCatalogBrowser from "@/components/features/ProductCatalogBrowser";
@@ -24,11 +25,12 @@ export async function generateMetadata({ params }) {
   }
 
   const cat = data.category;
+  const cleanSummary = stripHtmlToText(cat.description, 160);
   return buildSeoMetadata({
     title: cat.metatag || `${cat.name} | Pylon Bath Fittings`,
     description:
       cat.metaDescription ||
-      cat.description ||
+      cleanSummary ||
       `Explore Pylon Industries ${cat.name} range engineered for residential and commercial projects.`,
     keywords: cat.metakeywords || [],
     canonicalPath: `/category/${cat.slug}`,
@@ -42,8 +44,9 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
   const { slug } = await params;
-  const [data, nav, settings] = await Promise.all([
+  const [data, allProducts, nav, settings] = await Promise.all([
     getCategoryWithProducts(slug),
+    getAllActiveProducts(),
     getCatalogNavigation(),
     getPublicSettings(),
   ]);
@@ -58,6 +61,9 @@ export default async function CategoryPage({ params }) {
   }
 
   const { category, subcategories, products } = data;
+  const fallbackSubtitle = `Explore ${products.length} precision-crafted fittings across ${subcategories.length} designer collections.`;
+  const cleanSubtitle = stripHtmlToText(category.description, 165) || fallbackSubtitle;
+
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
@@ -73,10 +79,7 @@ export default async function CategoryPage({ params }) {
 
       <PageBanner
         title={category.name}
-        subtitle={
-          category.description ||
-          `Explore ${products.length} precision-crafted fittings across ${subcategories.length} designer collections.`
-        }
+        subtitle={cleanSubtitle}
         eyebrow="Product Category"
         image={category.image || "/uploads/catalogue-2026/hero-faucet.jpeg"}
         breadcrumbs={[
@@ -86,28 +89,9 @@ export default async function CategoryPage({ params }) {
       />
 
       <section className="bg-[#F6F7F8] py-[60px]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          {subcategories.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {subcategories.map((sub) => (
-                <Link
-                  key={sub._id}
-                  href={`/products/${sub.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E4E8] bg-white px-4 py-2 text-xs font-semibold text-[#121417] hover:border-[#DB2A27] hover:text-[#DB2A27] transition"
-                >
-                  <span>{sub.name}</span>
-                  {sub.isNew2026 && (
-                    <span className="rounded bg-[#DB2A27]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#DB2A27]">
-                      2026
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </div>
-          )}
-
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductCatalogBrowser
-            initialProducts={products}
+            initialProducts={allProducts.length > 0 ? allProducts : products}
             categories={nav.categories}
             subcategories={nav.subcategories}
             activeCategorySlug={category.slug}

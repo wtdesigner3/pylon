@@ -3,7 +3,7 @@ import sanitizeHtml from "sanitize-html";
 const SANITIZE_OPTIONS = {
   allowedTags: [
     "h1", "h2", "h3", "h4", "h5", "h6",
-    "p", "br", "hr", "blockquote", "pre", "code",
+    "p", "br", "hr", "blockquote", "cite", "small", "pre", "code",
     "ul", "ol", "li", "strong", "b", "em", "i", "u", "s", "sub", "sup",
     "table", "thead", "tbody", "tfoot", "tr", "th", "td",
     "a", "img", "figure", "figcaption", "div", "span",

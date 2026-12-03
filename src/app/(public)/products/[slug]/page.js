@@ -1,10 +1,12 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import {
+  getAllActiveProducts,
   getCatalogNavigation,
   getPublicSettings,
   getRedirectForPath,
   getSubcategoryWithProducts,
 } from "@/lib/public-data";
+import { stripHtmlToText } from "@/lib/sanitize";
 import { buildBreadcrumbJsonLd, buildSeoMetadata } from "@/lib/seo";
 import PageBanner from "@/components/layout/PageBanner";
 import ProductCatalogBrowser from "@/components/features/ProductCatalogBrowser";
@@ -23,11 +25,12 @@ export async function generateMetadata({ params }) {
   }
 
   const sub = data.subcategory;
+  const cleanSummary = stripHtmlToText(sub.description, 160);
   return buildSeoMetadata({
     title: sub.metatag || `${sub.name} | ${sub.category?.name || "Pylon Bath Fittings"}`,
     description:
       sub.metaDescription ||
-      sub.description ||
+      cleanSummary ||
       `Explore precision bath fittings in the ${sub.name} series manufactured by Pylon Industries.`,
     keywords: sub.metakeywords || [],
     canonicalPath: `/products/${sub.slug}`,
@@ -41,8 +44,9 @@ export async function generateMetadata({ params }) {
 
 export default async function SubcategoryCollectionPage({ params }) {
   const { slug } = await params;
-  const [data, nav, settings] = await Promise.all([
+  const [data, allProducts, nav, settings] = await Promise.all([
     getSubcategoryWithProducts(slug),
+    getAllActiveProducts(),
     getCatalogNavigation(),
     getPublicSettings(),
   ]);
@@ -57,6 +61,11 @@ export default async function SubcategoryCollectionPage({ params }) {
   }
 
   const { subcategory, products } = data;
+  const cleanSubtitle =
+    stripHtmlToText(subcategory.description, 165) ||
+    subcategory.tagline ||
+    `Precision models from the ${subcategory.name} collection by Pylon Bath Fittings.`;
+
   const crumbs = [
     { name: "Home", path: "/" },
     ...(subcategory.category?.slug
@@ -74,11 +83,7 @@ export default async function SubcategoryCollectionPage({ params }) {
 
       <PageBanner
         title={subcategory.name}
-        subtitle={
-          subcategory.description ||
-          subcategory.tagline ||
-          `Precision models from the ${subcategory.name} collection by Pylon Bath Fittings.`
-        }
+        subtitle={cleanSubtitle}
         eyebrow={subcategory.category?.name || "Designer Series"}
         image={subcategory.image || "/uploads/catalogue-2026/hero-faucet.jpeg"}
         breadcrumbs={crumbs.slice(1).map((c, idx, arr) =>
@@ -89,7 +94,7 @@ export default async function SubcategoryCollectionPage({ params }) {
       <section className="bg-[#F6F7F8] py-[60px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProductCatalogBrowser
-            initialProducts={products}
+            initialProducts={allProducts.length > 0 ? allProducts : products}
             categories={nav.categories}
             subcategories={nav.subcategories}
             activeCategorySlug={subcategory.category?.slug || ""}

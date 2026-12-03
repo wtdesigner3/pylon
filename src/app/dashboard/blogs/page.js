@@ -289,9 +289,10 @@ export default function BlogsDashboardPage() {
               onAltChange={(alt) => setForm((p) => ({ ...p, alt }))}
             />
 
-            <FormField label="Article Content">
+            <FormField label="Article Content (Visual Text & HTML Code Editor)">
               <RichEditor
                 value={form.content}
+                minHeight={300}
                 onChange={(html) => setForm((p) => ({ ...p, content: html }))}
               />
             </FormField>

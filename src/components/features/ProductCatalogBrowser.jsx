@@ -1,34 +1,126 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  Check,
+  Minus,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import ProductCard from "@/components/features/ProductCard";
 
 const PAGE_SIZE = 12;
+const COLLAPSED_LIST_LIMIT = 6;
 
-function FilterOptionButton({ label, count, active, onClick }) {
+function toggleArrayValue(list, value) {
+  return list.includes(value)
+    ? list.filter((item) => item !== value)
+    : [...list, value];
+}
+
+/**
+ * Custom styled multi-select checkbox row with right-aligned item count.
+ */
+function CheckboxFilterRow({ label, count, checked, badge = "", onChange }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
-        active
-          ? "bg-[#121417] font-semibold text-white"
-          : "text-slate-600 hover:bg-[#F4F5F7] hover:text-[#121417]"
-      }`}
-    >
-      <span className="truncate">{label}</span>
+    <label className="group flex cursor-pointer items-center justify-between gap-2.5 rounded-lg py-1.5 px-1 transition hover:bg-[#F7F8FA]">
+      <span className="flex items-center gap-2.5 min-w-0">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onChange}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-all ${
+            checked
+              ? "border-[#121417] bg-[#121417] text-white shadow-2xs"
+              : "border-[#CBD5E1] bg-white text-transparent group-hover:border-[#121417]/60"
+          }`}
+        >
+          <Check className="h-3 w-3 stroke-[3]" />
+        </span>
+        <span
+          className={`truncate text-[13px] transition-colors ${
+            checked
+              ? "font-semibold text-[#121417]"
+              : "font-normal text-[#374151] group-hover:text-[#121417]"
+          }`}
+        >
+          {label}
+        </span>
+        {badge && (
+          <span className="shrink-0 rounded bg-[#DB2A27]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#DB2A27]">
+            {badge}
+          </span>
+        )}
+      </span>
+
       {typeof count === "number" && (
         <span
-          className={`shrink-0 font-mono text-[10px] tabular-nums ${
-            active ? "text-slate-300" : "text-slate-400"
+          className={`shrink-0 font-mono text-[11px] tabular-nums ${
+            checked ? "font-semibold text-[#121417]" : "text-[#6B7280]"
           }`}
         >
           {count}
         </span>
       )}
-    </button>
+    </label>
+  );
+}
+
+/**
+ * Collapsible accordion section header with section-level Reset & +/- toggle.
+ */
+function FilterAccordion({
+  title,
+  defaultOpen = true,
+  activeCount = 0,
+  onResetSection,
+  children,
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="py-4 first:pt-2 last:pb-2">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex flex-1 items-center justify-between gap-2 text-left cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <span className="font-display text-[13px] font-bold tracking-tight text-[#121417]">
+              {title}
+            </span>
+            {activeCount > 0 && (
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#121417] px-1.5 font-mono text-[10px] font-semibold text-white">
+                {activeCount}
+              </span>
+            )}
+          </span>
+          <span className="flex h-6 w-6 items-center justify-center rounded-md text-[#4B5563] hover:bg-[#F3F5F8] hover:text-[#121417]">
+            {open ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          </span>
+        </button>
+
+        {activeCount > 0 && onResetSection && (
+          <button
+            type="button"
+            onClick={onResetSection}
+            className="text-[11px] font-medium text-[#6B7280] hover:text-[#DB2A27] transition cursor-pointer"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+
+      {open && <div className="mt-2.5">{children}</div>}
+    </div>
   );
 }
 
@@ -43,34 +135,64 @@ export default function ProductCatalogBrowser({
 }) {
   const browserRef = useRef(null);
   const [search, setSearch] = useState(initialQuery);
-  const [selectedCat, setSelectedCat] = useState(activeCategorySlug);
-  const [selectedSub, setSelectedSub] = useState(activeSubcategorySlug);
+  const [selectedCats, setSelectedCats] = useState(() =>
+    activeCategorySlug ? [activeCategorySlug] : []
+  );
+  const [selectedSubs, setSelectedSubs] = useState(() =>
+    activeSubcategorySlug ? [activeSubcategorySlug] : []
+  );
+
   const [sortBy, setSortBy] = useState("default");
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-
-  const visibleSubcategories = useMemo(() => {
-    if (!selectedCat) return subcategories;
-    return subcategories.filter((s) => s.category?.slug === selectedCat);
-  }, [subcategories, selectedCat]);
+  const [showAllCollections, setShowAllCollections] = useState(false);
 
   const { catCounts, subCounts } = useMemo(() => {
     const cMap = new Map();
     const sMap = new Map();
+
     for (const p of initialProducts) {
       const cs = p.category?.slug;
       const ss = p.subcategory?.slug;
       if (cs) cMap.set(cs, (cMap.get(cs) || 0) + 1);
       if (ss) sMap.set(ss, (sMap.get(ss) || 0) + 1);
     }
+
     return { catCounts: cMap, subCounts: sMap };
   }, [initialProducts]);
+
+  const visibleCategories = useMemo(
+    () =>
+      categories.filter(
+        (c) => (catCounts.get(c.slug) || 0) > 0 || selectedCats.includes(c.slug)
+      ),
+    [categories, catCounts, selectedCats]
+  );
+
+  const visibleSubcategories = useMemo(() => {
+    const base =
+      selectedCats.length === 0
+        ? subcategories
+        : subcategories.filter((s) => selectedCats.includes(s.category?.slug));
+    return base.filter(
+      (s) => (subCounts.get(s.slug) || 0) > 0 || selectedSubs.includes(s.slug)
+    );
+  }, [subcategories, selectedCats, subCounts, selectedSubs]);
+
+  const displayedSubcategories =
+    showAllCollections || visibleSubcategories.length <= COLLAPSED_LIST_LIMIT
+      ? visibleSubcategories
+      : visibleSubcategories.slice(0, COLLAPSED_LIST_LIMIT);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     let list = initialProducts.filter((p) => {
-      if (selectedCat && p.category?.slug !== selectedCat) return false;
-      if (selectedSub && p.subcategory?.slug !== selectedSub) return false;
+      if (selectedCats.length > 0 && !selectedCats.includes(p.category?.slug)) {
+        return false;
+      }
+      if (selectedSubs.length > 0 && !selectedSubs.includes(p.subcategory?.slug)) {
+        return false;
+      }
       if (!q) return true;
       return (
         (p.name || "").toLowerCase().includes(q) ||
@@ -90,7 +212,7 @@ export default function ProductCatalogBrowser({
       );
     }
     return list;
-  }, [initialProducts, search, selectedCat, selectedSub, sortBy]);
+  }, [initialProducts, search, selectedCats, selectedSubs, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -99,23 +221,34 @@ export default function ProductCatalogBrowser({
     currentPage * PAGE_SIZE
   );
 
-  const hasCustomFilter = Boolean(
+  const hasAnyFilter = Boolean(
     search ||
-      selectedCat !== activeCategorySlug ||
-      selectedSub !== activeSubcategorySlug ||
+      selectedCats.length > 0 ||
+      selectedSubs.length > 0 ||
       sortBy !== "default"
   );
 
-  const activeCategoryName =
-    categories.find((c) => c.slug === selectedCat)?.name || "";
-  const activeSubcategoryName =
-    subcategories.find((s) => s.slug === selectedSub)?.name || "";
-
-  function resetFilters() {
+  function resetAllFilters() {
     setSearch("");
-    setSelectedCat(activeCategorySlug);
-    setSelectedSub(activeSubcategorySlug);
+    setSelectedCats([]);
+    setSelectedSubs([]);
     setSortBy("default");
+    setPage(1);
+  }
+
+  function handleToggleCategory(slug) {
+    setSelectedCats((prev) => {
+      const nextCats = toggleArrayValue(prev, slug);
+      if (nextCats.length > 0) {
+        const allowedSubSlugs = new Set(
+          subcategories
+            .filter((s) => nextCats.includes(s.category?.slug))
+            .map((s) => s.slug)
+        );
+        setSelectedSubs((subs) => subs.filter((s) => allowedSubSlugs.has(s)));
+      }
+      return nextCats;
+    });
     setPage(1);
   }
 
@@ -130,14 +263,14 @@ export default function ProductCatalogBrowser({
       className="scroll-mt-24 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start"
     >
       {/* Mobile Filter Drawer Toggle */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5E8EE] bg-white px-4 py-3 shadow-xs lg:hidden">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#DCE0E7] bg-white px-4 py-3 shadow-xs lg:hidden">
         <button
           type="button"
           onClick={() => setMobileFiltersOpen((v) => !v)}
           className="inline-flex items-center gap-2 text-xs font-semibold text-[#121417]"
         >
           <SlidersHorizontal className="h-4 w-4 text-[#DB2A27]" />
-          <span>{mobileFiltersOpen ? "Hide Filters" : "Show Filters"}</span>
+          <span>{mobileFiltersOpen ? "Hide Filters" : "Filter Catalogue"}</span>
         </button>
 
         <span className="text-xs text-slate-500">
@@ -145,43 +278,67 @@ export default function ProductCatalogBrowser({
         </span>
       </div>
 
-      {/* Left Sticky Filter Sidebar Column */}
+      {/* Left Sticky Checkbox + Accordion Filter Sidebar */}
       <aside
         className={`lg:col-span-3 lg:sticky lg:top-24 ${
           mobileFiltersOpen ? "block" : "hidden lg:block"
         }`}
       >
-        <div className="rounded-3xl border border-[#E5E8EE] bg-white p-5 shadow-[0_12px_32px_-18px_rgba(18,20,23,0.10)] space-y-6">
-          <div className="flex items-center justify-between border-b border-[#ECEEF1] pb-3.5">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-[#DB2A27]" />
-              <h2 className="font-display text-sm font-semibold tracking-tight text-[#121417]">
-                Filter Catalogue
-              </h2>
+        <div className="overflow-hidden rounded-3xl border border-[#DCE0E7] bg-white shadow-[0_14px_38px_-20px_rgba(18,20,23,0.14)]">
+          {/* Top Bar + Active Chips Inside Sidebar (matches Filters / Clear All pattern) */}
+          <div className="border-b border-[#ECEEF2] bg-[#F8F9FB] px-5 py-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-4 w-4 text-[#121417]" />
+                <h2 className="font-display text-sm font-bold tracking-tight text-[#121417]">
+                  Filters
+                </h2>
+              </div>
+
+              {hasAnyFilter && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="text-xs font-semibold text-[#DB2A27] underline decoration-[#DB2A27]/40 underline-offset-4 hover:decoration-[#DB2A27] cursor-pointer"
+                >
+                  Clear All
+                </button>
+              )}
             </div>
 
-            {hasCustomFilter && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DB2A27] hover:underline"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reset
-              </button>
+            {hasAnyFilter && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedCats.map((slug) => {
+                  const cat = categories.find((c) => c.slug === slug);
+                  return (
+                    <ActiveFilterChip
+                      key={`sb-cat-${slug}`}
+                      label={`Category: ${cat?.name || slug}`}
+                      onRemove={() => handleToggleCategory(slug)}
+                    />
+                  );
+                })}
+                {selectedSubs.map((slug) => {
+                  const sub = subcategories.find((s) => s.slug === slug);
+                  return (
+                    <ActiveFilterChip
+                      key={`sb-sub-${slug}`}
+                      label={`Series: ${sub?.name || slug}`}
+                      onRemove={() => {
+                        setSelectedSubs((prev) => toggleArrayValue(prev, slug));
+                        setPage(1);
+                      }}
+                    />
+                  );
+                })}
+              </div>
             )}
           </div>
 
-          {/* Search Field */}
-          <div className="space-y-2">
-            <label
-              htmlFor="catalog-search-input"
-              className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400"
-            >
-              Search
-            </label>
+          {/* Search Input */}
+          <div className="border-b border-[#ECEEF2] px-5 py-3.5">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B7280]" />
               <input
                 id="catalog-search-input"
                 type="search"
@@ -190,118 +347,132 @@ export default function ProductCatalogBrowser({
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Name, SKU, brass..."
-                className="w-full rounded-xl border border-[#E2E4E8] bg-[#F6F7F8] py-2 pl-9 pr-3 text-xs text-[#121417] focus:border-[#DB2A27] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15"
+                placeholder="Search SKU or model..."
+                className="w-full rounded-xl border border-[#DCE0E7] bg-[#F6F7F9] py-2 pl-9 pr-8 text-xs font-medium text-[#121417] placeholder:text-[#6B7280] focus:border-[#121417] focus:bg-white focus:outline-none"
               />
+              {search && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#6B7280] hover:text-[#121417]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Category Filter List */}
-          <div className="space-y-2">
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-              Categories
-            </span>
-            <div className="space-y-1">
-              <FilterOptionButton
-                label="All Categories"
-                count={initialProducts.length}
-                active={!selectedCat}
-                onClick={() => {
-                  setSelectedCat("");
-                  setSelectedSub("");
-                  setPage(1);
-                }}
-              />
-              {categories.map((cat) => (
-                <FilterOptionButton
-                  key={cat._id}
-                  label={cat.name}
-                  count={catCounts.get(cat.slug) || 0}
-                  active={selectedCat === cat.slug}
-                  onClick={() => {
-                    setSelectedCat(cat.slug);
-                    setSelectedSub("");
-                    setPage(1);
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Collection / Subcategory Filter List */}
-          {visibleSubcategories.length > 0 && (
-            <div className="space-y-2">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Collections
-              </span>
-              <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
-                <FilterOptionButton
-                  label="All Collections"
-                  active={!selectedSub}
-                  onClick={() => {
-                    setSelectedSub("");
-                    setPage(1);
-                  }}
-                />
-                {visibleSubcategories.map((sub) => (
-                  <FilterOptionButton
-                    key={sub._id}
-                    label={sub.name}
-                    count={subCounts.get(sub.slug) || 0}
-                    active={selectedSub === sub.slug}
-                    onClick={() => {
-                      setSelectedSub(sub.slug);
-                      setPage(1);
-                    }}
+          {/* Accordion Groups */}
+          <div className="divide-y divide-[#ECEEF2] px-5 py-2">
+            {/* Categories Accordion */}
+            <FilterAccordion
+              title="Category"
+              defaultOpen
+              activeCount={selectedCats.length}
+              onResetSection={() => {
+                setSelectedCats([]);
+                setSelectedSubs([]);
+                setPage(1);
+              }}
+            >
+              <div className="space-y-0.5">
+                {visibleCategories.map((cat) => (
+                  <CheckboxFilterRow
+                    key={cat._id}
+                    label={cat.name}
+                    count={catCounts.get(cat.slug) || 0}
+                    checked={selectedCats.includes(cat.slug)}
+                    onChange={() => handleToggleCategory(cat.slug)}
                   />
                 ))}
               </div>
-            </div>
-          )}
+            </FilterAccordion>
+
+            {/* Collections Accordion with + View More Toggle */}
+            {visibleSubcategories.length > 0 && (
+              <FilterAccordion
+                title="Collection / Series"
+                defaultOpen
+                activeCount={selectedSubs.length}
+                onResetSection={() => {
+                  setSelectedSubs([]);
+                  setPage(1);
+                }}
+              >
+                <div className="space-y-0.5">
+                  {displayedSubcategories.map((sub) => (
+                    <CheckboxFilterRow
+                      key={sub._id}
+                      label={sub.name}
+                      count={subCounts.get(sub.slug) || 0}
+                      badge={sub.isNew2026 ? "2026" : ""}
+                      checked={selectedSubs.includes(sub.slug)}
+                      onChange={() => {
+                        setSelectedSubs((prev) => toggleArrayValue(prev, sub.slug));
+                        setPage(1);
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {visibleSubcategories.length > COLLAPSED_LIST_LIMIT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCollections((v) => !v)}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#DB2A27] hover:underline cursor-pointer"
+                  >
+                    {showAllCollections
+                      ? "− Show Less"
+                      : `+ View All ${visibleSubcategories.length}`}
+                  </button>
+                )}
+              </FilterAccordion>
+            )}
+          </div>
         </div>
       </aside>
 
       {/* Right Products Column */}
       <div className="lg:col-span-9 min-w-0 space-y-6">
-        {/* Compact Top Results & Sort Bar */}
+        {/* Compact Top Results & Active Filter Chips Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5E8EE] bg-white px-5 py-3.5 shadow-[0_8px_24px_-16px_rgba(18,20,23,0.08)]">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-medium text-slate-600">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[#4B5563]">
               Showing <strong className="text-[#121417]">{filtered.length}</strong> bath fittings
             </span>
 
-            {activeCategoryName && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCat("");
-                  setSelectedSub("");
-                  setPage(1);
-                }}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F4F5F7] px-2.5 py-1 text-[11px] font-medium text-[#121417] hover:bg-[#ECEEF1]"
-              >
-                <span>{activeCategoryName}</span>
-                <X className="h-3 w-3 text-slate-500" />
-              </button>
-            )}
+            {selectedCats.map((slug) => {
+              const cat = categories.find((c) => c.slug === slug);
+              return (
+                <ActiveFilterChip
+                  key={`chip-cat-${slug}`}
+                  label={cat?.name || slug}
+                  onRemove={() => handleToggleCategory(slug)}
+                />
+              );
+            })}
 
-            {activeSubcategoryName && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSub("");
-                  setPage(1);
-                }}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F4F5F7] px-2.5 py-1 text-[11px] font-medium text-[#121417] hover:bg-[#ECEEF1]"
-              >
-                <span>{activeSubcategoryName}</span>
-                <X className="h-3 w-3 text-slate-500" />
-              </button>
-            )}
+            {selectedSubs.map((slug) => {
+              const sub = subcategories.find((s) => s.slug === slug);
+              return (
+                <ActiveFilterChip
+                  key={`chip-sub-${slug}`}
+                  label={sub?.name || slug}
+                  onRemove={() => {
+                    setSelectedSubs((prev) => toggleArrayValue(prev, slug));
+                    setPage(1);
+                  }}
+                />
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-2.5 ml-auto">
-            <label htmlFor="catalog-sort-select" className="text-xs text-slate-500">
+            <label htmlFor="catalog-sort-select" className="text-xs text-[#4B5563]">
               Sort:
             </label>
             <select
@@ -312,18 +483,18 @@ export default function ProductCatalogBrowser({
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-[#E2E4E8] bg-[#F6F7F8] px-3 py-1.5 text-xs font-medium text-[#121417] focus:border-[#DB2A27] focus:bg-white focus:outline-none"
+              className="rounded-xl border border-[#DCE0E7] bg-[#F6F7F9] px-3 py-1.5 text-xs font-medium text-[#121417] focus:border-[#121417] focus:bg-white focus:outline-none"
             >
               <option value="default">Featured Order</option>
-              <option value="new-first">2026–27 First</option>
-              <option value="name-asc">Name (A–Z)</option>
+              <option value="new-first">2026–27 Releases First</option>
+              <option value="name-asc">Alphabetical (A–Z)</option>
             </select>
           </div>
         </div>
 
-        {/* 3-Column Product Card Grid */}
+        {/* Product Grid */}
         {pagedItems.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {pagedItems.map((product) => (
               <ProductCard
                 key={product._id}
@@ -333,68 +504,62 @@ export default function ProductCatalogBrowser({
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#E2E4E8] bg-white px-6 py-16 text-center">
-            <p className="font-display text-lg font-semibold text-[#121417]">
+          <div className="rounded-3xl border border-[#E2E4E8] bg-white p-12 text-center shadow-xs">
+            <p className="font-display text-lg font-bold text-[#121417]">
               No matching bath fittings found
             </p>
             <p className="mt-1.5 text-sm text-slate-500">
-              Try clearing your search or exploring the complete Pylon catalogue.
+              Try clearing one of your selected checkboxes or searching another SKU code.
             </p>
-            <div className="mt-5 flex justify-center gap-3">
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="rounded-full bg-[#DB2A27] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#B91E1C]"
-              >
-                Reset View
-              </button>
-              <Link
-                href="/products"
-                className="rounded-full border border-[#E2E4E8] bg-white px-5 py-2.5 text-xs font-semibold text-[#121417]"
-              >
-                Browse All
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#DB2A27] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#B91E1C] transition cursor-pointer"
+            >
+              Reset All Filters
+            </button>
           </div>
         )}
 
-        {/* Real Pagination Controls */}
+        {/* Pagination Controls */}
         {totalPages > 1 && (
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E4E8] pt-6">
-            <p className="text-xs text-slate-500">
-              Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
+            <p className="text-xs font-mono text-slate-500">
+              Page {currentPage} of {totalPages}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 disabled={currentPage <= 1}
-                onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-                className="rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2 text-xs font-semibold text-[#121417] disabled:opacity-40 hover:border-[#DB2A27]"
+                onClick={() => handlePageChange(currentPage - 1)}
+                className="rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2 text-xs font-semibold text-[#121417] disabled:opacity-40 hover:border-[#DB2A27] transition cursor-pointer"
               >
                 Previous
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1)
                 .filter(
-                  (p) =>
-                    p === 1 ||
-                    p === totalPages ||
-                    Math.abs(p - currentPage) <= 1
+                  (n) =>
+                    n === 1 ||
+                    n === totalPages ||
+                    Math.abs(n - currentPage) <= 1
                 )
-                .map((p, idx, arr) => {
-                  const showGap = idx > 0 && p - arr[idx - 1] > 1;
+                .map((n, idx, arr) => {
+                  const showEllipsis = idx > 0 && n - arr[idx - 1] > 1;
                   return (
-                    <span key={p} className="inline-flex items-center gap-2">
-                      {showGap && <span className="text-xs text-slate-400">…</span>}
+                    <span key={n} className="inline-flex items-center gap-1.5">
+                      {showEllipsis && (
+                        <span className="px-1 text-xs text-slate-400">...</span>
+                      )}
                       <button
                         type="button"
-                        onClick={() => handlePageChange(p)}
-                        className={`h-9 min-w-[36px] rounded-xl px-2.5 text-xs font-semibold transition ${
-                          p === currentPage
+                        onClick={() => handlePageChange(n)}
+                        className={`h-9 min-w-[36px] rounded-xl px-2.5 text-xs font-semibold transition cursor-pointer ${
+                          n === currentPage
                             ? "bg-[#DB2A27] text-white"
-                            : "border border-[#E2E4E8] bg-white text-slate-700 hover:border-[#DB2A27]"
+                            : "border border-[#E2E4E8] bg-white text-[#121417] hover:border-[#DB2A27]"
                         }`}
                       >
-                        {p}
+                        {n}
                       </button>
                     </span>
                   );
@@ -402,8 +567,8 @@ export default function ProductCatalogBrowser({
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
-                onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-                className="rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2 text-xs font-semibold text-[#121417] disabled:opacity-40 hover:border-[#DB2A27]"
+                onClick={() => handlePageChange(currentPage + 1)}
+                className="rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2 text-xs font-semibold text-[#121417] disabled:opacity-40 hover:border-[#DB2A27] transition cursor-pointer"
               >
                 Next
               </button>
@@ -412,5 +577,18 @@ export default function ProductCatalogBrowser({
         )}
       </div>
     </div>
+  );
+}
+
+function ActiveFilterChip({ label, onRemove }) {
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE0E7] bg-[#F8F9FB] px-3 py-1 text-[11px] font-semibold text-[#121417] hover:border-[#DB2A27] hover:text-[#DB2A27] transition cursor-pointer"
+    >
+      <span>{label}</span>
+      <X className="h-3 w-3" />
+    </button>
   );
 }

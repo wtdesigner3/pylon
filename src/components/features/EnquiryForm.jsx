@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Script from "next/script";
-import { CheckCircle2, Loader2, MessageCircle, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import WhatsAppIcon from "@/components/core/WhatsAppIcon";
 
 const ENQUIRY_TYPES = [
   { value: "product", label: "Product Quote" },
@@ -12,12 +13,13 @@ const ENQUIRY_TYPES = [
 ];
 
 export default function EnquiryForm({
-  variant = "full", // "full" | "modal" | "inline" | "footer"
+  variant = "full", // "full" | "contact" | "modal" | "inline" | "footer"
   preset = {},
   whatsappNumber = "919873253613",
   onSuccess,
 }) {
   const isFooter = variant === "footer";
+  const isContact = variant === "contact";
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
   const widgetRef = useRef(null);
   const turnstileWidgetIdRef = useRef(null);
@@ -166,7 +168,7 @@ export default function EnquiryForm({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-[#DB2A27] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B91E1C] transition"
           >
-            <MessageCircle className="h-3.5 w-3.5" />
+            <WhatsAppIcon className="h-3.5 w-3.5" />
             Fast-Track via WhatsApp
           </a>
           <button
@@ -190,7 +192,9 @@ export default function EnquiryForm({
 
   const inputBase = isFooter
     ? "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#B91E1C] focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#B91E1C]/40"
-    : "w-full rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 focus:border-[#DB2A27] focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15";
+    : isContact
+      ? "w-full rounded-xl border border-[#D4D9E2] bg-[#F4F5F8] px-4 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 transition focus:border-[#121417] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#121417]/10"
+      : "w-full rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 focus:border-[#DB2A27] focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15";
 
   return (
     <>
@@ -215,10 +219,10 @@ export default function EnquiryForm({
           </div>
         )}
 
-        {/* Enquiry type pills (full & modal without locked type) */}
+        {/* Enquiry type pills (full modal/page only; omitted in streamlined contact variant) */}
         {!isFooter && variant === "full" && (
           <div>
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
               Enquiry Type
             </span>
             <div className="flex flex-wrap gap-2">
@@ -229,10 +233,10 @@ export default function EnquiryForm({
                     key={t.value}
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, enquiryType: t.value }))}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                       active
                         ? "bg-[#DB2A27] text-white shadow-sm"
-                        : "border border-[#E2E4E8] bg-white text-slate-600 hover:border-[#DB2A27]/40 hover:text-[#DB2A27]"
+                        : "border border-[#E2E4E8] bg-white text-slate-600 hover:border-[#121417]/40 hover:text-[#121417]"
                     }`}
                   >
                     {t.label}
@@ -327,7 +331,7 @@ export default function EnquiryForm({
           </div>
         )}
 
-        {!isFooter && (variant === "full" || form.productName || form.enquiryType === "dealer" || form.enquiryType === "project") && (
+        {!isFooter && (variant === "full" || form.enquiryType === "dealer" || form.enquiryType === "project") && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor={`${formId}-company`} className="mb-1 block text-xs font-medium text-slate-700">
@@ -364,16 +368,19 @@ export default function EnquiryForm({
             htmlFor={`${formId}-message`}
             className={`mb-1 block text-xs font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
           >
-            Requirement Details <span className="text-[#DB2A27]">*</span>
+            {isContact ? "Message Us" : "Requirement Details"}{" "}
+            <span className="text-[#DB2A27]">*</span>
           </label>
           <textarea
             id={`${formId}-message`}
-            rows={isFooter ? 2 : 3}
+            rows={isFooter || variant === "modal" ? 2 : isContact ? 4 : 3}
             required
             placeholder={
               isFooter
                 ? "Tell us what products or dealership info you need..."
-                : "Share SKU codes, finish requirements, or project timeline..."
+                : isContact
+                  ? "Write your message or enquiry details here..."
+                  : "Share SKU codes, finish requirements, or project timeline..."
             }
             value={form.message}
             onChange={handleChange("message")}
@@ -399,10 +406,12 @@ export default function EnquiryForm({
         <button
           type="submit"
           disabled={submitting}
-          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91E1C] disabled:opacity-60 ${
-            isFooter
-              ? "bg-[#DB2A27] text-white hover:bg-[#b82020]"
-              : "bg-[#DB2A27] text-white shadow-sm hover:bg-[#B91E1C]"
+          className={`inline-flex w-full items-center justify-center gap-2 text-sm font-semibold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91E1C] disabled:opacity-60 ${
+            isContact || variant === "modal"
+              ? "rounded-full bg-[#121417] px-6 py-3.5 text-white shadow-sm hover:bg-[#DB2A27]"
+              : isFooter
+                ? "rounded-xl bg-[#DB2A27] px-5 py-3 text-white hover:bg-[#b82020]"
+                : "rounded-xl bg-[#DB2A27] px-5 py-3 text-white shadow-sm hover:bg-[#B91E1C]"
           }`}
         >
           {submitting ? (

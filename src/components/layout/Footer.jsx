@@ -1,42 +1,8 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import WhatsAppIcon from "@/components/core/WhatsAppIcon";
+import { FacebookIcon, InstagramIcon } from "@/components/core/SocialIcons";
 import FooterCollaborateCta from "@/components/layout/FooterCollaborateCta";
-
-function FacebookIcon({ className = "h-4 w-4" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = "h-4 w-4" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
 
 export default function Footer({ settings, categories = [] }) {
   const year = new Date().getFullYear();
@@ -95,7 +61,7 @@ export default function Footer({ settings, categories = [] }) {
                 aria-label="Chat with Pylon Industries on WhatsApp"
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white/85 transition hover:border-white hover:bg-white hover:text-[#07080A]"
               >
-                <MessageCircle className="h-4 w-4 stroke-[1.75]" />
+                <WhatsAppIcon className="h-4 w-4" />
               </a>
             </div>
           </div>
@@ -146,9 +112,9 @@ export default function Footer({ settings, categories = [] }) {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/catalogue" className="hover:text-white transition-colors">
+                  <a href={catalogueUrl} download className="hover:text-white transition-colors">
                     2026–27 Catalogue
-                  </Link>
+                  </a>
                 </li>
                 <li>
                   <Link href="/blogs" className="hover:text-white transition-colors">
