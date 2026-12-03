@@ -94,7 +94,7 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
       <div
         ref={leftObjRef}
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute left-0 bottom-5 lg:bottom-7 w-[175px] lg:w-[235px] xl:w-[275px] aspect-[608/461] origin-left will-change-transform"
+        className="pointer-events-none hidden lg:block absolute left-0 bottom-7 w-[175px] xl:w-[255px] aspect-[608/461] origin-left will-change-transform"
       >
         <Image
           src="/uploads/home_products/cta-edge-left.png"
@@ -102,7 +102,7 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
           fill
           unoptimized
           decoding="sync"
-          sizes="(max-width: 1024px) 175px, (max-width: 1280px) 235px, 275px"
+          sizes="(max-width: 1280px) 190px, 265px"
           className="object-contain object-left"
         />
       </div>
@@ -111,7 +111,7 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
       <div
         ref={rightObjRef}
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute right-0 top-6 lg:top-8 w-[175px] lg:w-[235px] xl:w-[275px] aspect-[608/461] origin-right will-change-transform"
+        className="pointer-events-none hidden lg:block absolute right-0 top-8 w-[175px] xl:w-[255px] aspect-[608/461] origin-right will-change-transform"
       >
         <Image
           src="/uploads/home_products/cta-edge-right.png"
@@ -119,7 +119,7 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
           fill
           unoptimized
           decoding="sync"
-          sizes="(max-width: 1024px) 175px, (max-width: 1280px) 235px, 275px"
+          sizes="(max-width: 1280px) 190px, 265px"
           className="object-contain object-right"
         />
       </div>
@@ -127,7 +127,7 @@ export default function ArchitecturalCtaSection({ extra = {} }) {
       {/* Centered Editorial Copy Stack */}
       <div
         ref={contentRef}
-        className="relative z-10 mx-auto max-w-3xl px-6 text-center"
+        className="relative z-10 mx-auto max-w-2xl lg:max-w-3xl px-6 lg:px-44 xl:px-28 text-center"
       >
         <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.85rem] xl:text-[4.2rem] font-semibold tracking-tight leading-[1.06] text-[#121417]">
           {ctaTitle}

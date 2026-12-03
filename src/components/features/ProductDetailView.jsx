@@ -32,7 +32,7 @@ function DetailGallery({ product, allImages, activeImage, onSelectImage }) {
 
   return (
     <div className="space-y-4">
-      <div className="relative flex aspect-square max-h-[540px] w-full items-center justify-center overflow-hidden rounded-[28px] border border-[#E5E7EB] bg-gradient-to-b from-[#F4F6F9] via-[#ECEFF4] to-[#E2E6ED] p-8 sm:p-12 shadow-[0_12px_36px_rgba(17,24,39,0.06)]">
+      <div className="relative flex aspect-square max-h-[540px] w-full items-center justify-center overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#E5E7EB] bg-gradient-to-b from-[#F4F6F9] via-[#ECEFF4] to-[#E2E6ED] px-6 pt-14 pb-7 sm:p-12 shadow-[0_12px_36px_rgba(17,24,39,0.06)]">
         {/* Studio spotlight ceiling glow */}
         <div
           aria-hidden="true"
@@ -49,7 +49,7 @@ function DetailGallery({ product, allImages, activeImage, onSelectImage }) {
         />
 
         {/* Minimal badge pills */}
-        <div className="absolute left-5 top-5 z-10 flex flex-wrap items-center gap-2">
+        <div className="absolute left-4 top-4 sm:left-5 sm:top-5 z-10 flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-white/90 px-3.5 py-1 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#121417] shadow-xs backdrop-blur-sm">
             {product.subcategory?.name || product.category?.name || "Pylon Bathware"}
           </span>
@@ -72,7 +72,7 @@ function DetailGallery({ product, allImages, activeImage, onSelectImage }) {
       </div>
 
       {allImages.length > 1 && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {allImages.map((img, idx) => {
             const active = img === activeImage;
             const thumbPng = isPngAsset(img);
@@ -82,7 +82,7 @@ function DetailGallery({ product, allImages, activeImage, onSelectImage }) {
                 type="button"
                 onClick={() => onSelectImage(img)}
                 aria-label={`View gallery angle ${idx + 1}`}
-                className={`relative flex h-18 w-18 items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-b from-[#F4F6F9] to-[#E6E9EF] p-2 transition ${
+                className={`relative flex h-16 w-16 sm:h-18 sm:w-18 items-center justify-center overflow-hidden rounded-2xl border bg-gradient-to-b from-[#F4F6F9] to-[#E6E9EF] p-2 transition ${
                   active
                     ? "border-[#121417] ring-2 ring-[#121417]/15"
                     : "border-[#E5E7EB] opacity-75 hover:opacity-100"
@@ -193,23 +193,23 @@ function RelatedProductsCarousel({ related, title, showMrpGlobally, collectionSl
   return (
     <section id="related-products" className="scroll-mt-24 border-t border-[#E6E8EC] bg-white py-14 sm:py-18">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="mb-7 sm:mb-8 flex items-end justify-between gap-4">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
               Related Collection
             </span>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#121417]">
+            <h2 className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#121417]">
               {title}
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => swiperRef.current?.slidePrev()}
               aria-label="Previous related products"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2E4E8] bg-white text-[#121417] transition hover:border-[#121417] hover:bg-[#121417] hover:text-white cursor-pointer"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#E2E4E8] bg-white text-[#121417] transition hover:border-[#121417] hover:bg-[#121417] hover:text-white cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -217,7 +217,7 @@ function RelatedProductsCarousel({ related, title, showMrpGlobally, collectionSl
               type="button"
               onClick={() => swiperRef.current?.slideNext()}
               aria-label="Next related products"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E2E4E8] bg-white text-[#121417] transition hover:border-[#121417] hover:bg-[#121417] hover:text-white cursor-pointer"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#E2E4E8] bg-white text-[#121417] transition hover:border-[#121417] hover:bg-[#121417] hover:text-white cursor-pointer"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -237,7 +237,7 @@ function RelatedProductsCarousel({ related, title, showMrpGlobally, collectionSl
           }}
           loop={related.length > 4}
           speed={650}
-          spaceBetween={24}
+          spaceBetween={16}
           autoplay={{
             delay: 3800,
             disableOnInteraction: false,
@@ -245,10 +245,11 @@ function RelatedProductsCarousel({ related, title, showMrpGlobally, collectionSl
           }}
           keyboard={{ enabled: true }}
           breakpoints={{
-            0: { slidesPerView: 1.15 },
-            640: { slidesPerView: 2 },
-            1024: { slidesPerView: 3 },
-            1280: { slidesPerView: 4 },
+            0: { slidesPerView: 1.08, spaceBetween: 14 },
+            480: { slidesPerView: 1.4, spaceBetween: 16 },
+            640: { slidesPerView: 2, spaceBetween: 20 },
+            1024: { slidesPerView: 3, spaceBetween: 24 },
+            1280: { slidesPerView: 4, spaceBetween: 24 },
           }}
           className="!pb-2"
         >
@@ -433,7 +434,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                     productId: product._id || "",
                   })
                 }
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#121417] px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-[#DB2A27] cursor-pointer"
+                className="inline-flex min-h-12 h-12 w-full sm:w-auto sm:flex-1 shrink-0 items-center justify-center gap-2 rounded-full bg-[#121417] px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-[#DB2A27] cursor-pointer"
               >
                 <Send className="h-4 w-4" />
                 Enquiry Now
@@ -443,7 +444,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 text-sm font-semibold text-[#121417] transition hover:border-[#121417] hover:bg-[#F3F4F6]"
+                className="inline-flex min-h-12 h-12 w-full sm:w-auto sm:flex-1 shrink-0 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 text-sm font-semibold text-[#121417] transition hover:border-[#121417] hover:bg-[#F3F4F6]"
               >
                 <WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" />
                 WhatsApp Quote
@@ -455,7 +456,7 @@ export default function ProductDetailView({ product, related = [], settings }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Download 2026-27 Catalogue PDF"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-4 text-sm font-medium text-[#4B5563] transition hover:border-[#121417] hover:text-[#121417]"
+                  className="inline-flex min-h-12 h-12 w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-4 text-sm font-medium text-[#4B5563] transition hover:border-[#121417] hover:text-[#121417]"
                 >
                   <FileDown className="h-4 w-4" />
                   <span className="sm:hidden">Catalogue PDF</span>

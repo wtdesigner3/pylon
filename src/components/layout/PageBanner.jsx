@@ -27,6 +27,14 @@ export default function PageBanner({
       )}
       <div
         aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[#0E1014]/45 sm:bg-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[#0E1014]/40 sm:bg-transparent"
+      />
+      <div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:

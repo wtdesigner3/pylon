@@ -122,7 +122,7 @@ export default function HeroSlider({ banners = [] }) {
               type="button"
               onClick={() => goToSlide(active - 1)}
               aria-label="Previous slide"
-              className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
+              className="absolute left-3 sm:left-5 top-[42%] sm:top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -130,7 +130,7 @@ export default function HeroSlider({ banners = [] }) {
               type="button"
               onClick={() => goToSlide(active + 1)}
               aria-label="Next slide"
-              className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
+              className="absolute right-3 sm:right-5 top-[42%] sm:top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#0B0C0E]/45 text-white backdrop-blur-md transition-all opacity-75 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-[#DB2A27] hover:border-[#DB2A27]"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -138,7 +138,7 @@ export default function HeroSlider({ banners = [] }) {
         )}
 
         {/* Preserved Bottom Split Content Overlay */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-end px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-end px-4 sm:px-6 lg:px-8 pb-16 sm:pb-14">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             {/* Bottom-Left Headline Stack */}
             <div className="max-w-2xl space-y-2">

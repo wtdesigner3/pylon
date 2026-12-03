@@ -156,7 +156,7 @@ export default function CollectionsShowcase({
           <div
             role="tablist"
             aria-label="Filter showcase products by category"
-            className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E4E8] bg-white p-1.5 overflow-x-auto shadow-[0_4px_14px_-6px_rgba(18,20,23,0.08)]"
+            className="pylon-no-scrollbar inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E4E8] bg-white p-1.5 overflow-x-auto shadow-[0_4px_14px_-6px_rgba(18,20,23,0.08)]"
           >
             {categoryPills.map((pill) => {
               const isActive = pill.key === selectedPillKey;
@@ -274,7 +274,7 @@ export default function CollectionsShowcase({
                         </Link>
 
                         <div
-                          className={`mt-4 flex flex-col items-center transition-all duration-400 ${
+                          className={`mt-4 flex flex-col items-center px-4 sm:px-0 transition-all duration-400 ${
                             isActive
                               ? "opacity-100 translate-y-0"
                               : "opacity-0 translate-y-2 pointer-events-none select-none"

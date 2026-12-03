@@ -190,11 +190,14 @@ export default function EnquiryForm({
     );
   }
 
+  const isModal = variant === "modal";
   const inputBase = isFooter
     ? "w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#B91E1C] focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#B91E1C]/40"
     : isContact
       ? "w-full rounded-xl border border-[#D4D9E2] bg-[#F4F5F8] px-4 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 transition focus:border-[#121417] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#121417]/10"
-      : "w-full rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 focus:border-[#DB2A27] focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15";
+      : isModal
+        ? "w-full rounded-xl border border-[#E2E4E8] bg-white px-3 py-2 sm:px-3.5 sm:py-2.5 text-[13px] sm:text-sm text-[#121417] placeholder:text-slate-400 focus:border-[#DB2A27] focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15"
+        : "w-full rounded-xl border border-[#E2E4E8] bg-white px-3.5 py-2.5 text-sm text-[#121417] placeholder:text-slate-400 focus:border-[#DB2A27] focus:outline-none focus:ring-2 focus:ring-[#DB2A27]/15";
 
   return (
     <>
@@ -205,10 +208,10 @@ export default function EnquiryForm({
         />
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+      <form onSubmit={handleSubmit} className={isModal ? "space-y-2.5 sm:space-y-3.5" : "space-y-3.5"} noValidate>
         {/* Product summary context pill when triggered for a SKU */}
         {form.productName && !isFooter && (
-          <div className="rounded-xl border border-[#DB2A27]/15 bg-[#F6F7F8] px-3.5 py-2.5 text-xs text-slate-700">
+          <div className="rounded-xl border border-[#DB2A27]/15 bg-[#F6F7F8] px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs text-slate-700">
             <span className="font-semibold text-[#DB2A27]">Selected Item:</span>{" "}
             <span className="font-medium text-[#121417]">{form.productName}</span>
             {form.productSku && (
@@ -261,11 +264,11 @@ export default function EnquiryForm({
           />
         </div>
 
-        <div className={`grid gap-3 ${isFooter ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
+        <div className={`grid ${isModal ? "grid-cols-2 gap-2.5 sm:gap-3" : "grid-cols-1 gap-3 sm:grid-cols-2"}`}>
           <div>
             <label
               htmlFor={`${formId}-name`}
-              className={`mb-1 block text-xs font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
+              className={`mb-1 block ${isModal ? "text-[11px] sm:text-xs" : "text-xs"} font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
             >
               Full Name <span className="text-[#DB2A27]">*</span>
             </label>
@@ -283,7 +286,7 @@ export default function EnquiryForm({
           <div>
             <label
               htmlFor={`${formId}-phone`}
-              className={`mb-1 block text-xs font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
+              className={`mb-1 block ${isModal ? "text-[11px] sm:text-xs" : "text-xs"} font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
             >
               Phone / WhatsApp <span className="text-[#DB2A27]">*</span>
             </label>
@@ -300,9 +303,9 @@ export default function EnquiryForm({
         </div>
 
         {!isFooter && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={`grid ${isModal ? "grid-cols-2 gap-2.5 sm:gap-3" : "grid-cols-1 gap-3 sm:grid-cols-2"}`}>
             <div>
-              <label htmlFor={`${formId}-email`} className="mb-1 block text-xs font-medium text-slate-700">
+              <label htmlFor={`${formId}-email`} className={`mb-1 block ${isModal ? "text-[11px] sm:text-xs" : "text-xs"} font-medium text-slate-700`}>
                 Email Address
               </label>
               <input
@@ -316,7 +319,7 @@ export default function EnquiryForm({
             </div>
 
             <div>
-              <label htmlFor={`${formId}-city`} className="mb-1 block text-xs font-medium text-slate-700">
+              <label htmlFor={`${formId}-city`} className={`mb-1 block ${isModal ? "text-[11px] sm:text-xs" : "text-xs"} font-medium text-slate-700`}>
                 City / State
               </label>
               <input
@@ -366,7 +369,7 @@ export default function EnquiryForm({
         <div>
           <label
             htmlFor={`${formId}-message`}
-            className={`mb-1 block text-xs font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
+            className={`mb-1 block ${isModal ? "text-[11px] sm:text-xs" : "text-xs"} font-medium ${isFooter ? "text-slate-300" : "text-slate-700"}`}
           >
             {isContact ? "Message Us" : "Requirement Details"}{" "}
             <span className="text-[#DB2A27]">*</span>
@@ -408,7 +411,7 @@ export default function EnquiryForm({
           disabled={submitting}
           className={`inline-flex w-full items-center justify-center gap-2 text-sm font-semibold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91E1C] disabled:opacity-60 ${
             isContact || variant === "modal"
-              ? "rounded-full bg-[#121417] px-6 py-3.5 text-white shadow-sm hover:bg-[#DB2A27]"
+              ? "rounded-full bg-[#121417] px-6 py-3 sm:py-3.5 text-white shadow-sm hover:bg-[#DB2A27]"
               : isFooter
                 ? "rounded-xl bg-[#DB2A27] px-5 py-3 text-white hover:bg-[#b82020]"
                 : "rounded-xl bg-[#DB2A27] px-5 py-3 text-white shadow-sm hover:bg-[#B91E1C]"

@@ -109,7 +109,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
         </RevealSection>
 
         {/* Reference-Style Split Testimonial Card */}
-        <div className="rounded-2xl sm:rounded-3xl bg-[#F6F7F8] border border-[#E2E4E8] p-6 sm:p-8 lg:p-10 shadow-[0_20px_50px_-26px_rgba(18,20,23,0.1)]">
+        <div className="rounded-2xl sm:rounded-3xl bg-[#F6F7F8] border border-[#E2E4E8] p-5 sm:p-8 lg:p-10 shadow-[0_20px_50px_-26px_rgba(18,20,23,0.1)]">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
             {/* Left Sliding Testimonial Quote Column */}
             <div className="lg:col-span-7 min-w-0 flex flex-col justify-between">
@@ -193,9 +193,9 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
             </div>
 
             {/* Right Fixed Pylon Product & Brand Emblem Dual Showcase */}
-            <div className="lg:col-span-5 flex items-end justify-center lg:justify-end gap-3.5 sm:gap-4">
+            <div className="lg:col-span-5 flex items-end justify-center lg:justify-end gap-3 sm:gap-4">
               {/* Primary Sculpted Product Card */}
-              <div className="relative h-[205px] w-[170px] sm:h-[246px] sm:w-[214px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1F2127] via-[#131518] to-[#0B0C0E] p-4 shadow-[0_22px_40px_-14px_rgba(12,14,18,0.48),inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <div className="relative h-[188px] w-[152px] sm:h-[246px] sm:w-[214px] shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1F2127] via-[#131518] to-[#0B0C0E] p-3.5 sm:p-4 shadow-[0_22px_40px_-14px_rgba(12,14,18,0.48),inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_60%_30%,rgba(255,255,255,0.12),transparent_65%)]"
@@ -214,7 +214,7 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
               </div>
 
               {/* Secondary Bottom-Aligned Fixed Pylon Logo Tile */}
-              <div className="relative flex h-[112px] w-[112px] sm:h-[128px] sm:w-[128px] shrink-0 items-center justify-center rounded-2xl border border-[#E2E4E8] bg-white p-4 shadow-[0_10px_24px_-12px_rgba(18,20,23,0.14)]">
+              <div className="relative flex h-[98px] w-[98px] sm:h-[128px] sm:w-[128px] shrink-0 items-center justify-center rounded-2xl border border-[#E2E4E8] bg-white p-3.5 sm:p-4 shadow-[0_10px_24px_-12px_rgba(18,20,23,0.14)]">
                 <div className="relative h-12 w-full">
                   <Image
                     src="/uploads/logo-dark.png"

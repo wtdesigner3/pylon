@@ -67,9 +67,9 @@ export default function Footer({ settings, categories = [] }) {
           </div>
 
           {/* Right 3-Column Navigation with Full Contact Listing */}
-          <div className="lg:col-span-7 grid grid-cols-1 gap-8 sm:grid-cols-12">
+          <div className="lg:col-span-7 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-12">
             {/* Column 1: Collections */}
-            <div className="sm:col-span-4">
+            <div className="col-span-1 sm:col-span-4">
               <h3 className="mb-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                 Collections
               </h3>
@@ -96,7 +96,7 @@ export default function Footer({ settings, categories = [] }) {
             </div>
 
             {/* Column 2: Company */}
-            <div className="sm:col-span-3">
+            <div className="col-span-1 sm:col-span-3">
               <h3 className="mb-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                 Company
               </h3>
@@ -125,7 +125,7 @@ export default function Footer({ settings, categories = [] }) {
             </div>
 
             {/* Column 3: Contact Us with Minimal White Icons, Email, Number & Office Address */}
-            <div className="sm:col-span-5">
+            <div className="col-span-2 sm:col-span-5">
               <h3 className="mb-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
                 Contact Us
               </h3>

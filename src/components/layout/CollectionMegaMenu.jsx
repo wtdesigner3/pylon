@@ -27,7 +27,7 @@ export default function CollectionMegaMenu({
 
   return (
     <div className="fixed inset-x-0 top-16 z-50 mx-auto max-w-6xl px-4 pt-2">
-      <div className="relative overflow-visible rounded-3xl border border-[#2C313B] bg-[#14171D] text-white ring-1 ring-inset ring-white/20 shadow-[0_28px_90px_-8px_rgba(11,12,14,0.72),0_8px_36px_0_rgba(11,12,14,0.42)]">
+      <div className="relative overflow-visible rounded-3xl border border-[#2C313B] bg-[#14171D] text-white ring-1 ring-inset ring-white/20 shadow-[0_28px_90px_-8px_rgba(11,12,14,0.72),0_8px_36px_0_rgba(11,12,14,0.42)] max-h-[calc(100vh-5rem)] overflow-y-auto lg:overflow-visible lg:max-h-none">
         {activeGroups.length > 0 ? (
           <>
             {/* Full-Height Clipped Architectural Image Backdrop (zero clipping of popups above) */}

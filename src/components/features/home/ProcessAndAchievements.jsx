@@ -166,7 +166,7 @@ export default function ProcessAndAchievements({
               <button
                 type="button"
                 onClick={() => setSelectedStep(step)}
-                className={`group text-left rounded-xl bg-[#ECEEF1] p-5 sm:p-6 min-h-[215px] lg:min-h-[244px] flex flex-col justify-between transition-colors duration-300 hover:bg-[#E3E6EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.textPos}`}
+                className={`group text-left rounded-xl bg-[#ECEEF1] p-5 sm:p-6 min-h-[175px] sm:min-h-[215px] lg:min-h-[244px] flex flex-col justify-between transition-colors duration-300 hover:bg-[#E3E6EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.textPos}`}
               >
                 <div className="space-y-2.5">
                   <span className="block font-mono text-[11px] font-semibold tracking-[0.2em] text-[#DB2A27]">
@@ -188,7 +188,7 @@ export default function ProcessAndAchievements({
                 type="button"
                 onClick={() => setSelectedStep(step)}
                 aria-label={`Inspect ${step.title}`}
-                className={`group relative overflow-hidden rounded-xl bg-white p-4 sm:p-5 h-[215px] lg:h-[244px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.visualPos}`}
+                className={`group relative overflow-hidden rounded-xl bg-white p-4 sm:p-5 h-[185px] sm:h-[215px] lg:h-[244px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] ${step.visualPos}`}
               >
                 <div className="relative h-full w-full">
                   <Image
@@ -232,11 +232,11 @@ export default function ProcessAndAchievements({
           aria-modal="true"
           aria-labelledby="process-step-modal-title"
           onClick={() => setSelectedStep(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0C0E]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-[#0B0C0E]/75 p-4 py-8 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl overflow-hidden rounded-xl border border-[#E2E4E8] bg-white shadow-2xl"
+            className="relative my-auto w-full max-w-2xl overflow-hidden rounded-xl border border-[#E2E4E8] bg-white shadow-2xl"
           >
             <button
               type="button"
@@ -248,7 +248,7 @@ export default function ProcessAndAchievements({
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-12">
-              <div className="relative aspect-square sm:aspect-auto sm:col-span-5 bg-white p-6">
+              <div className="relative aspect-[16/10] min-h-[190px] sm:aspect-auto sm:col-span-5 bg-white p-6">
                 <Image
                   src={selectedStep.resolvedImage}
                   alt={selectedStep.title}

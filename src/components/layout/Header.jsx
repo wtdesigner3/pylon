@@ -461,6 +461,7 @@ export default function Header({ settings, categories = [], subcategories = [] }
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMobileOpen(false)}
                 className={`rounded-xl px-3 py-2.5 text-xs uppercase tracking-[0.18em] font-medium ${
                   pathname === item.href
                     ? "bg-[#DB2A27]/15 text-white border border-[#DB2A27]/40 font-semibold"
@@ -508,24 +509,49 @@ export default function Header({ settings, categories = [], subcategories = [] }
                           </span>
                         </button>
                         {isOpen && (
-                          <div className="border-t border-white/10 bg-white/[0.02] px-3 py-2.5 space-y-2">
-                            <div className="flex flex-wrap gap-1.5">
-                              {cat.collections.map((sub) => (
-                                <Link
-                                  key={sub._id}
-                                  href={`/products/${sub.slug}`}
-                                  className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200 hover:border-[#DB2A27] hover:text-white"
-                                >
-                                  {sub.name}
-                                </Link>
-                              ))}
+                          <div className="border-t border-white/10 bg-white/[0.02] px-2 py-2 space-y-1">
+                            <ul className="divide-y divide-white/[0.06]">
+                              {cat.collections.map((sub) => {
+                                const isSubActive = pathname === `/products/${sub.slug}`;
+                                return (
+                                  <li key={sub._id}>
+                                    <Link
+                                      href={`/products/${sub.slug}`}
+                                      onClick={() => setMobileOpen(false)}
+                                      className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
+                                        isSubActive
+                                          ? "bg-[#DB2A27]/15 font-semibold text-white"
+                                          : "font-medium text-slate-200 hover:bg-white/5 hover:text-white"
+                                      }`}
+                                    >
+                                      <span className="truncate">{sub.name}</span>
+                                      <span className="inline-flex items-center gap-2 shrink-0">
+                                        {sub.isNew2026 ? (
+                                          <span className="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                                            2026
+                                          </span>
+                                        ) : sub.productCount > 0 ? (
+                                          <span className="font-mono text-[10px] text-slate-400">
+                                            {sub.productCount}
+                                          </span>
+                                        ) : null}
+                                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                                      </span>
+                                    </Link>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            <div className="border-t border-white/10 px-2.5 pt-2 pb-1">
+                              <Link
+                                href={`/category/${cat.slug}`}
+                                onClick={() => setMobileOpen(false)}
+                                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#DB2A27] hover:text-white transition"
+                              >
+                                <span>View All {cat.name}</span>
+                                <ArrowRight className="h-3 w-3" />
+                              </Link>
                             </div>
-                            <Link
-                              href={`/category/${cat.slug}`}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DB2A27]"
-                            >
-                              View All {cat.name} →
-                            </Link>
                           </div>
                         )}
                       </div>
