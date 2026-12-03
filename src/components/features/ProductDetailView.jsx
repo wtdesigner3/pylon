@@ -431,7 +431,6 @@ export default function ProductDetailView({ product, related = [], settings }) {
                     productName: product.name,
                     productSku: product.sku || "",
                     productId: product._id || "",
-                    productImage: activeImage || product.image || "",
                   })
                 }
                 className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#121417] px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-[#DB2A27] cursor-pointer"

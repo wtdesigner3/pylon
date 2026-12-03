@@ -9,14 +9,7 @@ export default function FooterCollaborateCta() {
   return (
     <button
       type="button"
-      onClick={() =>
-        openEnquiryModal({
-          enquiryType: "dealer",
-          title: "Partner With Pylon",
-          subtitle:
-            "Connect with Pylon Industries for showroom dealership, wholesale rates, or architectural project supply.",
-        })
-      }
+      onClick={() => openEnquiryModal({ enquiryType: "dealer" })}
       className="group relative block w-full py-6 sm:py-10 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DB2A27] rounded-xl"
       aria-label="Open Pylon partnership and trade enquiry form"
     >

@@ -331,7 +331,7 @@ export default function EnquiryForm({
           </div>
         )}
 
-        {!isFooter && (variant === "full" || form.enquiryType === "dealer" || form.enquiryType === "project") && (
+        {!isFooter && variant !== "modal" && (variant === "full" || form.enquiryType === "dealer" || form.enquiryType === "project") && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor={`${formId}-company`} className="mb-1 block text-xs font-medium text-slate-700">
@@ -422,7 +422,7 @@ export default function EnquiryForm({
           ) : (
             <>
               <Send className="h-4 w-4" />
-              {form.productName ? "Request Product Quote" : "Submit Enquiry"}
+              Submit Enquiry
             </>
           )}
         </button>

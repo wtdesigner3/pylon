@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import PylonBrandMark from "@/components/core/PylonBrandMark";
 import EnquiryForm from "@/components/features/EnquiryForm";
 
-const DEFAULT_POPUP_PRODUCT_IMG = "/uploads/catalogue-2026/aqua-wall-mixer-l-bend.png";
+const POPUP_PRODUCT_IMG = "/uploads/catalogue-2026/aqua-wall-mixer-l-bend.png";
 
 const EnquiryModalContext = createContext({
   openEnquiryModal: () => {},
@@ -15,13 +15,6 @@ const EnquiryModalContext = createContext({
 
 export function useEnquiryModal() {
   return useContext(EnquiryModalContext);
-}
-
-function resolveCutoutProductImage(candidate) {
-  if (typeof candidate === "string" && /\.png(?:$|\?)/i.test(candidate)) {
-    return candidate;
-  }
-  return DEFAULT_POPUP_PRODUCT_IMG;
 }
 
 export default function EnquiryModalProvider({ children, whatsappNumber = "919873253613" }) {
@@ -50,7 +43,6 @@ export default function EnquiryModalProvider({ children, whatsappNumber = "91987
   }, [modalState.open, closeEnquiryModal]);
 
   const preset = modalState.preset || {};
-  const cutoutSrc = resolveCutoutProductImage(preset.productImage);
 
   return (
     <EnquiryModalContext.Provider value={{ openEnquiryModal, closeEnquiryModal }}>
@@ -124,8 +116,8 @@ export default function EnquiryModalProvider({ children, whatsappNumber = "91987
                       />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={cutoutSrc}
-                        alt={preset.productName || "Pylon Solid Brass Bath Fitting"}
+                        src={POPUP_PRODUCT_IMG}
+                        alt="Pylon Solid Brass Bath Fitting"
                         className="relative h-52 sm:h-60 md:h-full md:w-full object-contain drop-shadow-[0_28px_34px_rgba(0,0,0,0.65)] transition-transform duration-500"
                       />
                     </div>
@@ -147,12 +139,10 @@ export default function EnquiryModalProvider({ children, whatsappNumber = "91987
                       id="pylon-enquiry-modal-title"
                       className="mt-1.5 font-display text-2xl sm:text-[28px] font-bold tracking-tight leading-tight text-[#121417]"
                     >
-                      {preset.title ||
-                        (preset.productName ? "Request Product Quote" : "Request a Quick Quote")}
+                      Request a Quick Quote
                     </h2>
                     <p className="mt-1 text-xs sm:text-sm text-[#5C6470]">
-                      {preset.subtitle ||
-                        "Share your requirement for wholesale pricing, catalogues, or dealership inquiries."}
+                      Share your requirement for wholesale pricing, catalogues, or dealership inquiries.
                     </p>
                   </div>
 
