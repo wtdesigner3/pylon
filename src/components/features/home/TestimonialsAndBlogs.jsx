@@ -36,7 +36,7 @@ const FALLBACK_TESTIMONIALS = [
   },
 ];
 
-export default function TestimonialsAndBlogs({ testimonials = [] }) {
+export default function TestimonialsAndBlogs({ testimonials = [], extra = {} }) {
   const reviews = testimonials.length > 0 ? testimonials : FALLBACK_TESTIMONIALS;
   const swiperRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -67,13 +67,14 @@ export default function TestimonialsAndBlogs({ testimonials = [] }) {
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#DB2A27]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
-              Trusted Across India
+              {extra?.testimonialBadge || "Trusted Across India"}
             </span>
             <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#121417]">
-              What Dealers &amp; Builders Say
+              {extra?.testimonialTitle || "What Dealers & Builders Say"}
             </h2>
             <p className="mt-2.5 max-w-xl text-sm sm:text-base font-normal leading-relaxed text-slate-600">
-              Verified feedback from showroom partners, hospitality contractors &amp; architects nationwide.
+              {extra?.testimonialSubtitle ||
+                "Verified feedback from showroom partners, hospitality contractors & architects nationwide."}
             </p>
           </div>
 

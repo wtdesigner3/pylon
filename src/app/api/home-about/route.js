@@ -38,6 +38,8 @@ export async function PUT(request) {
 
     if (isUploadFile(fd.get("experienceImage"))) {
       doc.experienceImage = await uploadFile(fd.get("experienceImage"), "about", "exp");
+    } else if (fd.has("existingExperienceImage")) {
+      doc.experienceImage = String(fd.get("existingExperienceImage") || "").trim();
     }
 
     if (fd.has("existingGalleryImages")) {

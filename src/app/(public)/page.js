@@ -72,7 +72,7 @@ export default async function HomePage() {
 
       <ArchitecturalCtaSection extra={home.extra} />
 
-      <TestimonialsAndBlogs testimonials={home.testimonials} />
+      <TestimonialsAndBlogs testimonials={home.testimonials} extra={home.extra} />
     </>
   );
 }

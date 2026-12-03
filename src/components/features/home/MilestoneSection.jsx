@@ -41,16 +41,16 @@ function formatMilestoneLabels(title, fallbackCaption) {
   }
 
   const lower = clean.toLowerCase();
-  if (lower.includes("rating") || lower.includes("star")) {
+  if (lower === "five stars ratings") {
     return { caption: "Verified reviews", keyword: "Ratings" };
   }
-  if (lower.includes("customer") || lower.includes("client")) {
+  if (lower === "happy customers") {
     return { caption: "Homes & projects", keyword: "Customers" };
   }
-  if (lower.includes("dealer") || lower.includes("partner")) {
+  if (lower === "dealers") {
     return { caption: "Pan-India network", keyword: "Dealers" };
   }
-  if (lower.includes("product") || lower.includes("sku")) {
+  if (lower === "products") {
     return { caption: "Solid-brass & SS-304", keyword: "Products" };
   }
 

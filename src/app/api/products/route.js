@@ -52,6 +52,10 @@ export async function GET(request) {
       });
     }
 
+    if (limitParam > 0) {
+      query = query.limit(limitParam);
+    }
+
     const products = await query.lean();
     return Response.json(products);
   } catch (err) {

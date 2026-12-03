@@ -1,5 +1,7 @@
 import { connectDB } from "@/lib/db";
 import Category from "@/app/models/Category";
+import Subcategory from "@/app/models/Subcategory";
+import Product from "@/app/models/Product";
 import { withPermission, recordMutation, jsonError } from "@/lib/api-helpers";
 import { extractSeoFields } from "@/lib/validate";
 import { sanitizeRichHtml, normalizeSlug } from "@/lib/sanitize";
@@ -73,6 +75,17 @@ export async function PUT(request, context) {
 export async function DELETE(request, context) {
   return withPermission(request, "categories", "delete", async ({ user, ip }) => {
     const { id } = await context.params;
+    const [subCount, prodCount] = await Promise.all([
+      Subcategory.countDocuments({ category: id }),
+      Product.countDocuments({ category: id }),
+    ]);
+    if (subCount > 0 || prodCount > 0) {
+      return jsonError(
+        `Cannot delete category while it has ${subCount} collection(s) and ${prodCount} product(s). Reassign or remove them first.`,
+        409
+      );
+    }
+
     const deleted = await Category.findByIdAndDelete(id);
     if (!deleted) return jsonError("Category not found", 404);
     if (deleted.image) await deleteFile(deleted.image);

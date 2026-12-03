@@ -203,7 +203,7 @@ const PRODUCT_SLUG_FIXES = {
   "health-faucet-angal-valve": "health-faucet-angle-valve",
   "tall-boy-piller-cock-aria": "tall-boy-pillar-cock-aria",
   "single-lever-basin-mixeer-opal": "single-lever-basin-mixer-opal",
-  "single-lever-sink-mixer-wall-mountain": "single-lever-sink-mixer-wall-mounted",
+  "single-lever-sink-mixer-wall-mountain": "single-lever-sink-mixer-wall-mounted-sl",
   "8011-line-designer-grafting": "8011-line-designer-grating",
   "8014-plain-designer-grafting": "8014-plain-designer-grating",
   "ku-512-swan-neck-wuth-round-pipe": "ku-512-swan-neck-with-round-pipe",
@@ -379,6 +379,12 @@ async function run() {
     let cleanSlug = PRODUCT_SLUG_FIXES[rawNormalized] || rawNormalized;
     if (rawUrl.toLowerCase().includes("sandwhich-(")) {
       cleanSlug = cleanSlug.replace(/^sandwhich-/, "sandwich-").replace(/-inch-.*?-/, "-inch-x-");
+      redirectsToSeed.push({
+        from: `/product-detail/${rawUrl}`,
+        to: `/product-detail/${cleanSlug}`,
+        type: 301,
+      });
+    } else if (rawUrl && rawUrl !== cleanSlug) {
       redirectsToSeed.push({
         from: `/product-detail/${rawUrl}`,
         to: `/product-detail/${cleanSlug}`,

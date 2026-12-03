@@ -5,6 +5,12 @@ const HomeExtraSchema = new mongoose.Schema(
     productBadge: { type: String, default: "Collections" },
     productTitle: { type: String, default: "Signature Bath Fittings" },
     productSubtitle: { type: String, default: "" },
+    collectionsBadge: { type: String, default: "Signature Collection" },
+    collectionsTitle: { type: String, default: "Top Pick Products" },
+    collectionsSubtitle: {
+      type: String,
+      default: "Represent the perfect blend of solid-brass craft & architectural precision",
+    },
     processBadge: { type: String, default: "Manufacturing Excellence" },
     processTitle: { type: String, default: "How We Craft Precision" },
     processSubtitle: { type: String, default: "" },

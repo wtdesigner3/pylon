@@ -9,7 +9,7 @@ export function jsonOk(data, status = 200) {
 }
 
 export function jsonError(message, status = 400, extra = {}) {
-  return Response.json({ success: false, message, ...extra }, { status });
+  return Response.json({ success: false, message, error: message, ...extra }, { status });
 }
 
 export function revalidatePublicSite() {

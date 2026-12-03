@@ -141,13 +141,14 @@ export default function CollectionsShowcase({
         <RevealSection className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#DB2A27]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#DB2A27]" />
-            Signature Collection
+            {extra?.collectionsBadge || "Signature Collection"}
           </span>
           <h2 className="mt-2.5 font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold tracking-tight text-[#121417]">
-            {extra?.collectionsHeading || "Top Pick Products"}
+            {extra?.collectionsTitle || extra?.collectionsHeading || "Top Pick Products"}
           </h2>
           <p className="mt-3 text-sm sm:text-base font-normal leading-relaxed text-slate-600">
-            Represent the perfect blend of solid-brass craft &amp; architectural precision
+            {extra?.collectionsSubtitle ||
+              "Represent the perfect blend of solid-brass craft & architectural precision"}
           </p>
         </RevealSection>
 

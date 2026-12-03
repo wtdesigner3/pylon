@@ -86,7 +86,37 @@ const nextConfig = {
       },
       {
         source: '/product-detail/single-lever-sink-mixer-wall-mountain',
-        destination: '/product-detail/single-lever-sink-mixer-wall-mounted',
+        destination: '/product-detail/single-lever-sink-mixer-wall-mounted-sl',
+        permanent: true,
+      },
+      {
+        source: '/product-detail/8005-round-grating-4-inch--5-inch',
+        destination: '/product-detail/8005-round-grating-4-inch-5-inch',
+        permanent: true,
+      },
+      {
+        source: '/product-detail/8006-round-grating-4-inch--5-inch-with-hole',
+        destination: '/product-detail/8006-round-grating-4-inch-5-inch-with-hole',
+        permanent: true,
+      },
+      {
+        source: '/about.php',
+        destination: '/about',
+        permanent: true,
+      },
+      {
+        source: '/products.php',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/blogs.php',
+        destination: '/blogs',
+        permanent: true,
+      },
+      {
+        source: '/contact.php',
+        destination: '/contact',
         permanent: true,
       },
       {

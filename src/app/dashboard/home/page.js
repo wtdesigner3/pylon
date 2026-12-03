@@ -81,9 +81,13 @@ export default function HomeCmsPage() {
       ]) {
         fd.append(k, about[k] || "");
       }
+      fd.append("existingExperienceImage", about.experienceImage || "");
       if (expFile) fd.append("experienceImage", expFile);
       const res = await fetch("/api/home-about", { method: "PUT", body: fd });
-      if (!res.ok) return showToast("Failed to save About section", "error");
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        return showToast(d.error || "Failed to save About section", "error");
+      }
       showToast("About content updated", "success");
       setExpFile(null);
       loadAll();
@@ -108,7 +112,11 @@ export default function HomeCmsPage() {
           body: JSON.stringify(homeSeo),
         }),
       ]);
-      if (!r1.ok || !r2.ok) return showToast("Failed to save headings or SEO", "error");
+      if (!r1.ok || !r2.ok) {
+        const d1 = !r1.ok ? await r1.json().catch(() => ({})) : {};
+        const d2 = !r2.ok ? await r2.json().catch(() => ({})) : {};
+        return showToast(d1.error || d2.error || "Failed to save headings or SEO", "error");
+      }
       showToast("Home headings and SEO updated", "success");
       loadAll();
     } finally {
@@ -351,6 +359,7 @@ export default function HomeCmsPage() {
                 value={about.experienceImage || ""}
                 file={expFile}
                 onFileChange={setExpFile}
+                onUrlChange={(u) => setAbout((p) => ({ ...p, experienceImage: u }))}
               />
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -504,6 +513,15 @@ export default function HomeCmsPage() {
                 <FormField label="Categories Subtitle">
                   <Input value={extra.productSubtitle || ""} onChange={(e) => setExtra((p) => ({ ...p, productSubtitle: e.target.value }))} />
                 </FormField>
+                <FormField label="Collections Badge">
+                  <Input value={extra.collectionsBadge || ""} onChange={(e) => setExtra((p) => ({ ...p, collectionsBadge: e.target.value }))} />
+                </FormField>
+                <FormField label="Collections Title">
+                  <Input value={extra.collectionsTitle || ""} onChange={(e) => setExtra((p) => ({ ...p, collectionsTitle: e.target.value }))} />
+                </FormField>
+                <FormField label="Collections Subtitle">
+                  <Input value={extra.collectionsSubtitle || ""} onChange={(e) => setExtra((p) => ({ ...p, collectionsSubtitle: e.target.value }))} />
+                </FormField>
                 <FormField label="Process Badge">
                   <Input value={extra.processBadge || ""} onChange={(e) => setExtra((p) => ({ ...p, processBadge: e.target.value }))} />
                 </FormField>
@@ -513,6 +531,33 @@ export default function HomeCmsPage() {
                 <FormField label="Process Subtitle">
                   <Input value={extra.processSubtitle || ""} onChange={(e) => setExtra((p) => ({ ...p, processSubtitle: e.target.value }))} />
                 </FormField>
+                <FormField label="Testimonials Badge">
+                  <Input value={extra.testimonialBadge || ""} onChange={(e) => setExtra((p) => ({ ...p, testimonialBadge: e.target.value }))} />
+                </FormField>
+                <FormField label="Testimonials Title">
+                  <Input value={extra.testimonialTitle || ""} onChange={(e) => setExtra((p) => ({ ...p, testimonialTitle: e.target.value }))} />
+                </FormField>
+                <FormField label="Testimonials Subtitle">
+                  <Input value={extra.testimonialSubtitle || ""} onChange={(e) => setExtra((p) => ({ ...p, testimonialSubtitle: e.target.value }))} />
+                </FormField>
+              </div>
+
+              <div className="border-t border-[#E2E4E8] pt-4 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#DB2A27]">Bottom Trade CTA Section</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormField label="CTA Heading">
+                    <Input value={extra.ctaTitle || ""} onChange={(e) => setExtra((p) => ({ ...p, ctaTitle: e.target.value }))} />
+                  </FormField>
+                  <FormField label="CTA Subtitle">
+                    <Input value={extra.ctaSubtitle || ""} onChange={(e) => setExtra((p) => ({ ...p, ctaSubtitle: e.target.value }))} />
+                  </FormField>
+                  <FormField label="CTA Button Label">
+                    <Input value={extra.ctaButtonText || ""} onChange={(e) => setExtra((p) => ({ ...p, ctaButtonText: e.target.value }))} />
+                  </FormField>
+                  <FormField label="CTA Button Link">
+                    <Input value={extra.ctaButtonUrl || ""} onChange={(e) => setExtra((p) => ({ ...p, ctaButtonUrl: e.target.value }))} />
+                  </FormField>
+                </div>
               </div>
 
               <div className="border-t border-[#E2E4E8] pt-4 space-y-3">
@@ -622,6 +667,9 @@ export default function HomeCmsPage() {
                 </div>
                 <FormField label="Short Description">
                   <textarea rows={2} value={draft.shortDescription || ""} onChange={(e) => setDraft((p) => ({ ...p, shortDescription: e.target.value }))} className="w-full rounded-xl border border-[#E2E4E8] p-2.5 text-xs" />
+                </FormField>
+                <FormField label="Full Description (Details Modal)">
+                  <textarea rows={3} value={draft.description || ""} onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))} className="w-full rounded-xl border border-[#E2E4E8] p-2.5 text-xs" />
                 </FormField>
                 <ImageUploadField label="Step Photo" value={draft.existingImage} file={draftFile} onFileChange={setDraftFile} onUrlChange={(u) => setDraft((p) => ({ ...p, existingImage: u }))} />
               </>

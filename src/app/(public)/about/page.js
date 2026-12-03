@@ -98,6 +98,21 @@ export default async function AboutPage() {
                 </p>
               </div>
             )}
+            {about?.leanTitle && (
+              <div className="rounded-2xl border border-[#E2E4E8] bg-[#F6F7F8] p-5 sm:p-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#DB2A27]">
+                  Manufacturing Philosophy
+                </p>
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-[#121417]">
+                  {about.leanTitle}
+                </h3>
+                {about?.leanDescription && (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {about.leanDescription}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>

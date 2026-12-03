@@ -434,16 +434,58 @@ export const getProductBySlug = cache(async (slug) => {
   }
 });
 
+const LEGACY_PATH_REDIRECTS = {
+  "/product-detail/sandwhich-(4-inch-%c3%83%e2%80%94-4-inch-)": "/product-detail/sandwich-4-inch-x-inch",
+  "/product-detail/sandwhich-(6-inch-%c3%83%e2%80%94-6-inch-)": "/product-detail/sandwich-6-inch-x-inch",
+  "/product-detail/sandwhich-(8-inch-%c3%83%e2%80%94-8-inch-)": "/product-detail/sandwich-8-inch-x-inch",
+  "/product-detail/sandwhich-(4-inch-\u00e3\u2014-4-inch-)": "/product-detail/sandwich-4-inch-x-inch",
+  "/product-detail/sandwhich-(6-inch-\u00e3\u2014-6-inch-)": "/product-detail/sandwich-6-inch-x-inch",
+  "/product-detail/sandwhich-(8-inch-\u00e3\u2014-8-inch-)": "/product-detail/sandwich-8-inch-x-inch",
+  "/product-detail/4-way-(40mm)-high-flow-single-lever-divertor-body": "/product-detail/4-way-40mm-high-flow-single-lever-divertor-body",
+  "/product-detail/4-way-(46mm)-high-flow-single-lever-divertor-body": "/product-detail/4-way-46mm-high-flow-single-lever-divertor-body",
+  "/product-detail/4-way-(46mm)push-button-high-flow-single-lever-divertor-body": "/product-detail/4-way-46mm-push-button-high-flow-single-lever-divertor-body",
+  "/product-detail/8005-round-grating-4-inch--5-inch": "/product-detail/8005-round-grating-4-inch-5-inch",
+  "/product-detail/8006-round-grating-4-inch--5-inch-with-hole": "/product-detail/8006-round-grating-4-inch-5-inch-with-hole",
+  "/product-detail/high-flow-flush-cock-(quarter-turn)": "/product-detail/high-flow-flush-cock-quarter-turn",
+  "/product-detail/8017-straight-jet-spray-(brass)": "/product-detail/8017-straight-jet-spray-brass",
+  "/product-detail/8018-american-jet-spray-(brass)": "/product-detail/8018-american-jet-spray-brass",
+  "/product-detail/8019-multi-jet-spray-(brass)": "/product-detail/8019-multi-jet-spray-brass",
+  "/product-detail/9206-wall-flange-(brass)": "/product-detail/9206-wall-flange-brass",
+};
+
 export const getRedirectForPath = cache(async (pathname) => {
-  if (!isDbConfigured()) return null;
-  try {
-    await connectDB();
-    const doc = await Redirect.findOne({ from: pathname, isActive: true }).lean();
-    return serialize(doc);
-  } catch (err) {
-    console.error("[getRedirectForPath]", pathname, err?.message || err);
-    return null;
+  const candidates = new Set();
+  const raw = String(pathname || "").trim();
+  if (raw) {
+    candidates.add(raw);
+    candidates.add(raw.toLowerCase());
   }
+  try {
+    const decoded = decodeURIComponent(raw);
+    if (decoded) {
+      candidates.add(decoded);
+      candidates.add(decoded.toLowerCase());
+    }
+  } catch {
+    // ignore malformed percent encoding
+  }
+
+  if (isDbConfigured()) {
+    try {
+      await connectDB();
+      const doc = await Redirect.findOne({ from: { $in: [...candidates] }, isActive: true }).lean();
+      if (doc) return serialize(doc);
+    } catch (err) {
+      console.error("[getRedirectForPath]", pathname, err?.message || err);
+    }
+  }
+
+  for (const key of candidates) {
+    if (LEGACY_PATH_REDIRECTS[key]) {
+      return { from: key, to: LEGACY_PATH_REDIRECTS[key], type: 301 };
+    }
+  }
+  return null;
 });
 
 export const getBlogsList = cache(async (page = 1, limit = 6) => {
