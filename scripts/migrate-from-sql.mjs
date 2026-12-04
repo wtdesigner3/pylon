@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import sanitizeHtml from "sanitize-html";
+import { sanitizeRichHtml, stripHtmlToText } from "../src/lib/sanitize.js";
 import { applyOptionalDnsOverride } from "../src/lib/db.js";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
@@ -157,10 +157,7 @@ function extractSpecsAndCleanHtml(rawHtml) {
     const cellRegex = /<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi;
     let cm;
     while ((cm = cellRegex.exec(rm[1])) !== null) {
-      const txt = sanitizeHtml(cm[1], { allowedTags: [], allowedAttributes: {} })
-        .replace(/&nbsp;/gi, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      const txt = stripHtmlToText(cm[1]);
       if (txt) cells.push(txt);
     }
     if (cells.length >= 2) {
@@ -170,10 +167,7 @@ function extractSpecsAndCleanHtml(rawHtml) {
 
   // Strip table and noisy inline styles so UI renders crisp typography + structured spec card
   const withoutTables = rawHtml.replace(/<table[\s\S]*?<\/table>/gi, "");
-  const cleanHtml = sanitizeHtml(withoutTables, {
-    allowedTags: ["h2", "h3", "h4", "p", "br", "ul", "ol", "li", "strong", "b", "em", "i", "a"],
-    allowedAttributes: { a: ["href", "target", "rel"] },
-  })
+  const cleanHtml = sanitizeRichHtml(withoutTables)
     .replace(/<p>\s*(&nbsp;)?\s*<\/p>/gi, "")
     .trim();
 
@@ -181,12 +175,7 @@ function extractSpecsAndCleanHtml(rawHtml) {
 }
 
 function stripText(html, max = 160) {
-  const txt = sanitizeHtml(html || "", { allowedTags: [], allowedAttributes: {} })
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (max && txt.length > max) return `${txt.slice(0, max - 3).trim()}...`;
-  return txt;
+  return stripHtmlToText(html || "", max);
 }
 
 // Typo slug canonicalization map -> 301 Redirects preserved
@@ -304,7 +293,7 @@ async function run() {
         legacyId: Number(row.id),
         name: cleanName,
         slug,
-        description: sanitizeHtml(row.description || ""),
+        description: sanitizeRichHtml(row.description || ""),
         breadcrumb: cleanName,
         sort: Number(row.sort || 0),
         isActive: row.status === "1",
@@ -350,7 +339,7 @@ async function run() {
           parentCat.slug === "bathroom-faucets"
             ? "Quarter Turn Ceramic Disc Brass Faucets"
             : `${parentCat.name} Collection`,
-        description: sanitizeHtml(row.description || ""),
+        description: sanitizeRichHtml(row.description || ""),
         sort: Number(row.sort || 0),
         isActive: row.status === "1",
         metatag: row.meta_tag || `${cleanName} — ${parentCat.name} | Pylon Bath Fittings`,
@@ -465,7 +454,7 @@ async function run() {
   // 4. Blogs
   for (const row of blogs) {
     const slug = normalizeSlug(row.b_url || row.b_title);
-    const content = sanitizeHtml(row.b_description || "");
+    const content = sanitizeRichHtml(row.b_description || "");
     await Blog.findOneAndUpdate(
       { slug },
       {
@@ -545,7 +534,7 @@ async function run() {
       title2: "Pylon Bath Fittings",
       subtitle: aboutRow?.abt_subtitle || "EXPLORING THE QUALITY WAYS THROUGH DESIGN.",
       shortDescription: aboutRow?.abt_shortdesc || "",
-      detailContent: sanitizeHtml(aboutRow?.abt_detail || ""),
+      detailContent: sanitizeRichHtml(aboutRow?.abt_detail || ""),
       experienceYears: `${expRow?.title_4 || "15"}+`,
       experienceLabel1: expRow?.title_1 || "WORKING",
       experienceLabel2: expRow?.title_2 || "EXPERIENCE",

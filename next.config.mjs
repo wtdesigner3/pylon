@@ -5,7 +5,6 @@ const nextConfig = {
     'mongoose',
     'bcryptjs',
     'jsonwebtoken',
-    'sanitize-html',
     'dotenv',
   ],
 
